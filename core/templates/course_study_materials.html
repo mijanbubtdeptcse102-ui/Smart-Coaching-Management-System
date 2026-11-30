@@ -1,0 +1,117 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <div class="mb-4">
+        <h2 class="fw-bold">Study Materials</h2>
+        <h5 class="text-muted">{{ course.title }}</h5>
+        <p class="text-muted">
+            Read and download your course PDF materials.
+        </p>
+    </div>
+
+    {% if materials %}
+
+        <div class="row g-3">
+
+            {% for material in materials %}
+
+                <div class="col-md-6 col-lg-4">
+
+                    <div class="card h-100 border-0 shadow-sm">
+
+                        <div class="card-body">
+
+                            <div class="d-flex align-items-center mb-3">
+
+                                <span class="fs-1 me-3">📄</span>
+
+                                <div>
+                                    <h5 class="card-title mb-1">
+                                        {{ material.title }}
+                                    </h5>
+
+                                    <small class="text-muted">
+                                        PDF Study Material
+                                    </small>
+                                </div>
+
+                            </div>
+
+                            {% if material.description %}
+                                <p class="text-muted">
+                                    {{ material.description }}
+                                </p>
+                            {% else %}
+                                <p class="text-muted">
+                                    No description available.
+                                </p>
+                            {% endif %}
+
+                            <hr>
+
+                            <p class="small mb-3">
+                                <strong>Lesson:</strong>
+
+                                {% if material.lesson %}
+                                    {{ material.lesson.title }}
+                                {% else %}
+                                    All Course Lessons
+                                {% endif %}
+                            </p>
+
+                            <div class="d-flex flex-wrap gap-2">
+
+                                <a href="{% url 'view_study_material' material.id %}"
+                                   target="_blank"
+                                   class="btn btn-primary btn-sm">
+                                    View PDF
+                                </a>
+
+                                <a href="{% url 'download_study_material' material.id %}"
+                                   class="btn btn-outline-success btn-sm">
+                                    Download PDF
+                                </a>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="card border-0 shadow-sm text-center p-5">
+
+            <div class="display-4 mb-3">📚</div>
+
+            <h4>No Study Materials Available</h4>
+
+            <p class="text-muted mb-0">
+                Your teacher or admin has not uploaded any PDF
+                materials for this course yet.
+            </p>
+
+        </div>
+
+    {% endif %}
+
+    <div class="mt-4">
+        <a href="{% url 'course_lessons' course.id %}"
+           class="btn btn-outline-secondary">
+            ← Back to Lessons
+        </a>
+    </div>
+
+</div>
+
+{% endblock %}

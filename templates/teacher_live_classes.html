@@ -1,0 +1,162 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+
+        <div>
+            <h2 class="fw-bold">Live Classes</h2>
+            <p class="text-muted mb-0">
+                Create and manage your Jitsi live classes.
+            </p>
+        </div>
+
+        <a href="{% url 'create_live_class' %}" class="btn btn-primary">
+            + Create Live Class
+        </a>
+
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                {{ message }}
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+                </button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    {% if live_classes %}
+
+        <div class="table-responsive">
+
+            <table class="table table-bordered table-hover align-middle">
+
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Class Title</th>
+                        <th>Course</th>
+                        <th>Date & Time</th>
+                        <th>Duration</th>
+                        <th>Status</th>
+                        <th>Meeting</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for live_class in live_classes %}
+
+                        <tr>
+
+                            <td>{{ forloop.counter }}</td>
+
+                            <td>
+                                <strong>{{ live_class.title }}</strong>
+
+                                {% if live_class.description %}
+                                    <br>
+                                    <small class="text-muted">
+                                        {{ live_class.description|truncatewords:10 }}
+                                    </small>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {{ live_class.course.title }}
+                            </td>
+
+                            <td>
+                                {{ live_class.scheduled_at|date:"d M Y" }}
+                                <br>
+                                <small class="text-muted">
+                                    {{ live_class.scheduled_at|date:"h:i A" }}
+                                </small>
+                            </td>
+
+                            <td>
+                                {{ live_class.duration_minutes }} minutes
+                            </td>
+
+                            <td>
+                                {% if live_class.is_active %}
+                                    <span class="badge bg-success">
+                                        Active
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-secondary">
+                                        Inactive
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <a
+                                    href="{{ live_class.meeting_link }}"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="btn btn-sm btn-outline-primary">
+                                    Open Meeting
+                                </a>
+                            </td>
+
+                            <td>
+                                <a
+                                    href="{% url 'edit_live_class' live_class.id %}"
+                                    class="btn btn-sm btn-warning">
+                                    Edit
+                                </a>
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    {% else %}
+
+        <div class="card border-0 shadow-sm text-center p-5">
+
+            <div class="display-4 mb-3">🎥</div>
+
+            <h4>No Live Classes Yet</h4>
+
+            <p class="text-muted">
+                Create your first live class using free Jitsi Meet.
+            </p>
+
+            <div>
+                <a
+                    href="{% url 'create_live_class' %}"
+                    class="btn btn-primary">
+                    Create Your First Live Class
+                </a>
+            </div>
+
+        </div>
+
+    {% endif %}
+
+    <div class="mt-4">
+        <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">
+            ← Back to Dashboard
+        </a>
+    </div>
+
+</div>
+
+{% endblock %}

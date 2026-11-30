@@ -1,0 +1,276 @@
+
+{% load custom_filters %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Take Attendance</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+
+        h2 {
+            margin-top: 0;
+            color: #263238;
+        }
+
+        .filter-form {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: end;
+            margin-bottom: 25px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        select, input, button {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        button {
+            background: #1769aa;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0d4f85;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #eef2f6;
+        }
+
+        .status-options {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .status-options input {
+            padding: 0;
+        }
+
+        .message {
+            padding: 12px;
+            background: #e8f5e9;
+            color: #256029;
+            margin-bottom: 15px;
+            border-radius: 5px;
+        }
+
+        .empty {
+            color: #777;
+            padding: 15px 0;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #1769aa;
+            text-decoration: none;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 10px;
+            }
+
+            .container {
+                padding: 15px;
+            }
+
+            table {
+                font-size: 13px;
+            }
+
+            th, td {
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <a class="back-link" href="{% url 'dashboard' %}">
+        ← Back to Dashboard
+    </a>
+
+    <h2>Take Attendance</h2>
+
+    {% for message in messages %}
+        <div class="message">{{ message }}</div>
+    {% endfor %}
+
+    <form method="GET" class="filter-form">
+
+        <div class="field">
+            <label>Select Batch</label>
+
+            <select name="batch" required>
+                <option value="">Choose Batch</option>
+
+                {% for batch in assigned_batches %}
+                    <option
+                        value="{{ batch.id }}"
+                        {% if selected_batch and selected_batch.id == batch.id %}
+                            selected
+                        {% endif %}
+                    >
+                        {{ batch.batch_name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="field">
+            <label>Select Date</label>
+
+            <input
+                type="date"
+                name="date"
+                value="{{ attendance_date|date:'Y-m-d' }}"
+                required
+            >
+        </div>
+
+        <button type="submit">Load Students</button>
+
+    </form>
+
+    {% if selected_batch %}
+
+        <h3>
+            Batch: {{ selected_batch.batch_name }}
+        </h3>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <input
+                type="hidden"
+                name="batch"
+                value="{{ selected_batch.id }}"
+            >
+
+            <input
+                type="hidden"
+                name="date"
+                value="{{ attendance_date|date:'Y-m-d' }}"
+            >
+
+            {% if students %}
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Student Name</th>
+                            <th>Student ID</th>
+                            <th>Attendance</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for student in students %}
+                            <tr>
+                                <td>{{ student.name }}</td>
+
+                                <td>{{ student.student_id }}</td>
+
+                                <td>
+                                    <div class="status-options">
+
+                                        <label>
+                                            <input
+                                                type="radio"
+                                                name="status_{{ student.id }}"
+                                                value="Present"
+                                                {% if existing_attendance|get_item:student.id == 'Present' %}
+                                                    checked
+                                                {% endif %}
+                                                required
+                                            >
+                                            Present
+                                        </label>
+
+                                        <label>
+                                            <input
+                                                type="radio"
+                                                name="status_{{ student.id }}"
+                                                value="Absent"
+                                                {% if existing_attendance|get_item:student.id == 'Absent' %}
+                                                    checked
+                                                {% endif %}
+                                                required
+                                            >
+                                            Absent
+                                        </label>
+
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+                <br>
+
+                <button type="submit">
+                    Save Attendance
+                </button>
+
+            {% else %}
+
+                <p class="empty">
+                    No students are assigned to this batch.
+                </p>
+
+            {% endif %}
+
+        </form>
+
+    {% endif %}
+
+</div>
+
+</body>
+</html>

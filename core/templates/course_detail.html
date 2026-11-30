@@ -1,0 +1,775 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ course.title }} | EduSphere</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+            color: #263238;
+        }
+
+        header {
+            background: #172554;
+            color: white;
+            padding: 18px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        header h1 {
+            margin: 0;
+        }
+
+        header nav {
+            display: flex;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        header nav a {
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        header nav a:hover {
+            color: #fbbf24;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1050px;
+            margin: 35px auto;
+        }
+
+        .back {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.07);
+            margin-bottom: 25px;
+        }
+
+        h2 {
+            color: #1d4ed8;
+            margin-top: 0;
+        }
+
+        h3 {
+            color: #1e3a8a;
+        }
+
+        .course-info {
+            line-height: 1.8;
+        }
+
+        .fee {
+            color: #15803d;
+            font-size: 21px;
+            font-weight: bold;
+        }
+
+        .fee-note {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .teacher-card {
+            background: #ffffff;
+            border: 1px solid #dbe3ef;
+            border-radius: 12px;
+            padding: 22px;
+            margin-top: 18px;
+        }
+
+        .teacher-header {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 18px;
+        }
+
+        .teacher-photo,
+        .photo-placeholder {
+            width: 105px;
+            height: 105px;
+            min-width: 105px;
+            border-radius: 50%;
+        }
+
+        .teacher-photo {
+            object-fit: cover;
+            border: 3px solid #dbeafe;
+        }
+
+        .photo-placeholder {
+            background: #dbeafe;
+            color: #1d4ed8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        .teacher-name {
+            margin: 0 0 7px;
+            color: #1e3a8a;
+            font-size: 21px;
+        }
+
+        .teacher-subject {
+            color: #64748b;
+            margin: 0;
+        }
+
+        .teacher-details {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .detail-item {
+            background: #f8fafc;
+            padding: 12px;
+            border-radius: 7px;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .detail-item strong {
+            display: block;
+            color: #334155;
+            margin-bottom: 4px;
+        }
+
+        .teacher-bio {
+            margin-top: 15px;
+            padding: 15px;
+            background: #eff6ff;
+            border-radius: 8px;
+            line-height: 1.7;
+        }
+
+        .teacher-selection {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 18px;
+            padding: 13px;
+            background: #f0fdf4;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .teacher-selection input {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .teacher-selection label {
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .no-teachers {
+            background: #fffbeb;
+            padding: 15px;
+            border-radius: 8px;
+            color: #92400e;
+            line-height: 1.6;
+        }
+
+        button,
+        .action-button {
+            display: inline-block;
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 7px;
+            cursor: pointer;
+            margin-top: 20px;
+            font-size: 15px;
+            text-decoration: none;
+        }
+
+        button:hover,
+        .action-button:hover {
+            background: #1d4ed8;
+            color: white;
+        }
+
+        .register-button {
+            background: #15803d;
+        }
+
+        .register-button:hover {
+            background: #166534;
+        }
+
+        .status {
+            padding: 18px;
+            border-radius: 8px;
+            margin-top: 20px;
+            line-height: 1.7;
+        }
+
+        .approved {
+            background: #f0fdf4;
+            border-left: 4px solid #16a34a;
+        }
+
+        .pending {
+            background: #fffbeb;
+            border-left: 4px solid #d97706;
+        }
+
+        .rejected {
+            background: #fef2f2;
+            border-left: 4px solid #dc2626;
+        }
+
+        .paid {
+            background: #f0fdf4;
+            border-left: 4px solid #16a34a;
+        }
+
+        .visitor-box,
+        .info-box {
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 25px;
+            line-height: 1.7;
+        }
+
+        .visitor-box {
+            background: #eff6ff;
+            border-left: 4px solid #2563eb;
+        }
+
+        .info-box {
+            background: #f8fafc;
+            border: 1px solid #dbe3ef;
+        }
+
+        .messages {
+            margin-bottom: 20px;
+        }
+
+        .message {
+            padding: 12px;
+            background: #dcfce7;
+            color: #166534;
+            border-radius: 7px;
+            margin-bottom: 8px;
+        }
+
+        .paid-label {
+            display: inline-block;
+            background: #dcfce7;
+            color: #166534;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        @media (max-width: 650px) {
+            .container {
+                width: 94%;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            .teacher-header {
+                align-items: flex-start;
+            }
+
+            .teacher-photo,
+            .photo-placeholder {
+                width: 80px;
+                height: 80px;
+                min-width: 80px;
+            }
+
+            .teacher-details {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+
+    <h1>EduSphere</h1>
+
+    <nav>
+        <a href="{% url 'home' %}">Home</a>
+        <a href="{% url 'available_courses' %}">Courses</a>
+
+        {% if request.user.is_authenticated %}
+            <a href="{% url 'dashboard' %}">Dashboard</a>
+            <a href="{% url 'logout' %}">Logout</a>
+        {% else %}
+            <a href="{% url 'login' %}">Login</a>
+            <a href="{% url 'register' %}">Register</a>
+        {% endif %}
+    </nav>
+
+</header>
+
+
+<div class="container">
+
+    <a class="back" href="{% url 'available_courses' %}">
+        &larr; Back to Available Courses
+    </a>
+
+
+    <!-- MESSAGES -->
+
+    <div class="messages">
+        {% for message in messages %}
+            <div class="message">
+                {{ message }}
+            </div>
+        {% endfor %}
+    </div>
+
+
+    <!-- COURSE INFORMATION -->
+
+    <div class="card">
+
+        <h2>{{ course.title }}</h2>
+
+        <div class="course-info">
+
+            <p>
+                <strong>Subject:</strong>
+                {{ course.subject|default:"Not specified" }}
+            </p>
+
+            <p>
+                <strong>Duration:</strong>
+                {{ course.duration|default:"Not specified" }}
+            </p>
+
+            <p>
+                <strong>Description:</strong>
+                {{ course.description|default:"No description available."|linebreaksbr }}
+            </p>
+
+            <p class="fee">
+                Course Fee: ৳{{ course.course_fee }}
+            </p>
+
+            <p class="fee-note">
+                This is a one-time course payment.
+                Payment will be available after Admin approves
+                your enrollment request.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- TEACHER PROFILES -->
+
+    <div class="card">
+
+        <h2>Meet Your Teachers</h2>
+
+        <p>
+            Learn more about the teachers assigned to this course.
+        </p>
+
+        {% if teachers %}
+
+            {% for teacher in teachers %}
+
+                <div class="teacher-card">
+
+                    <div class="teacher-header">
+
+                        {% if teacher.profile_photo_url %}
+
+                            <img
+                                src="{{ teacher.profile_photo_url }}"
+                                alt="{{ teacher.name }}"
+                                class="teacher-photo"
+                            >
+
+                        {% else %}
+
+                            <div class="photo-placeholder">
+                                {{ teacher.name|first|upper }}
+                            </div>
+
+                        {% endif %}
+
+                        <div>
+
+                            <h3 class="teacher-name">
+                                {{ teacher.name }}
+                            </h3>
+
+                            <p class="teacher-subject">
+                                {{ teacher.subject|default:"Teacher" }}
+                            </p>
+
+                            {% if teacher.experience_years %}
+                                <p>
+                                    {{ teacher.experience_years }}
+                                    Years of Experience
+                                </p>
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="teacher-details">
+
+                        {% if teacher.education %}
+                            <div class="detail-item">
+                                <strong>Educational Qualification</strong>
+                                {{ teacher.education|linebreaksbr }}
+                            </div>
+                        {% endif %}
+
+                        {% if teacher.university %}
+                            <div class="detail-item">
+                                <strong>University</strong>
+                                {{ teacher.university }}
+                            </div>
+                        {% endif %}
+
+                        {% if teacher.department %}
+                            <div class="detail-item">
+                                <strong>Department</strong>
+                                {{ teacher.department }}
+                            </div>
+                        {% endif %}
+
+                        {% if teacher.graduation_year %}
+                            <div class="detail-item">
+                                <strong>Graduation Year</strong>
+                                {{ teacher.graduation_year }}
+                            </div>
+                        {% endif %}
+
+                        {% if teacher.specialization %}
+                            <div class="detail-item">
+                                <strong>Specialization</strong>
+                                {{ teacher.specialization|linebreaksbr }}
+                            </div>
+                        {% endif %}
+
+                        {% if teacher.previous_institution %}
+                            <div class="detail-item">
+                                <strong>Previous Institution</strong>
+                                {{ teacher.previous_institution|linebreaksbr }}
+                            </div>
+                        {% endif %}
+
+                    </div>
+
+
+                    {% if teacher.bio %}
+
+                        <div class="teacher-bio">
+
+                            <strong>About the Teacher</strong>
+
+                            <p>
+                                {{ teacher.bio|linebreaksbr }}
+                            </p>
+
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="no-teachers">
+                No teachers have been assigned to this course yet.
+            </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- ENROLLMENT AND PAYMENT STATUS -->
+
+    <div class="card">
+
+        <h2>Course Enrollment</h2>
+
+        {% if existing_enrollment %}
+
+            <h3>Enrollment Status</h3>
+
+            {% if existing_enrollment.status == 'Approved' %}
+
+                {% if existing_enrollment.course_payment.status == 'Successful' %}
+
+                    <div class="status paid">
+
+                        <span class="paid-label">
+                            PAID
+                        </span>
+
+                        <h3>Payment Successful!</h3>
+
+                        <p>
+                            <strong>Enrollment Status:</strong>
+                            Approved
+                        </p>
+
+                        <p>
+                            <strong>Payment Status:</strong>
+                            Successful
+                        </p>
+
+                        <p>
+                            <strong>Amount:</strong>
+                            ৳{{ existing_enrollment.course_payment.amount }}
+                        </p>
+
+                        <p>
+                            <strong>Transaction ID:</strong>
+                            {{ existing_enrollment.course_payment.transaction_id }}
+                        </p>
+
+                        {% if existing_enrollment.course_payment.payment_date %}
+                            <p>
+                                <strong>Payment Date:</strong>
+                                {{ existing_enrollment.course_payment.payment_date|date:"M. d, Y, g:i a" }}
+                            </p>
+                        {% endif %}
+
+                        <hr>
+
+                        <h3>Course Access Granted</h3>
+
+                        <p>
+                            Your payment record has been saved successfully.
+                            You have access to this course.
+                        </p>
+
+                        <p>
+                            You do not need to pay again for this course.
+                        </p>
+
+                    </div>
+
+                {% else %}
+
+                    <div class="status approved">
+
+                        <p>
+                            <strong>Enrollment Status:</strong>
+                            Approved
+                        </p>
+
+                        <p>
+                            Great! Admin has approved your enrollment request.
+                            You can now proceed with the one-time course payment.
+                        </p>
+
+                        <a
+                            href="{% url 'course_payment' existing_enrollment.id %}"
+                            class="action-button"
+                        >
+                            Proceed to Payment
+                        </a>
+
+                    </div>
+
+                {% endif %}
+
+
+            {% elif existing_enrollment.status == 'Pending' %}
+
+                <div class="status pending">
+
+                    <p>
+                        <strong>Status:</strong>
+                        Pending
+                    </p>
+
+                    <p>
+                        Your enrollment request has been submitted.
+                        Please wait for the Admin's decision.
+                    </p>
+
+                </div>
+
+
+            {% elif existing_enrollment.status == 'Rejected' %}
+
+                <div class="status rejected">
+
+                    <p>
+                        <strong>Status:</strong>
+                        Rejected
+                    </p>
+
+                    <p>
+                        Unfortunately, your enrollment request was rejected.
+                        Please contact the Admin for more information.
+                    </p>
+
+                </div>
+
+            {% endif %}
+
+
+        {% elif can_enroll %}
+
+            <p>
+                Select your preferred teacher, or choose
+                no preference. Then submit your enrollment request.
+            </p>
+
+            <form method="POST">
+
+                {% csrf_token %}
+
+                {% if teachers %}
+
+                    {% for teacher in teachers %}
+
+                        <div class="teacher-selection">
+
+                            <input
+                                type="radio"
+                                name="preferred_teacher"
+                                id="teacher_{{ teacher.id }}"
+                                value="{{ teacher.id }}"
+                            >
+
+                            <label for="teacher_{{ teacher.id }}">
+                                Select {{ teacher.name }}
+                            </label>
+
+                        </div>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <div class="no-teachers">
+                        No teachers are assigned yet.
+                        You can still submit your enrollment request
+                        without selecting a teacher.
+                    </div>
+
+                {% endif %}
+
+                <div class="teacher-selection">
+
+                    <input
+                        type="radio"
+                        name="preferred_teacher"
+                        id="no_preference"
+                        value=""
+                        checked
+                    >
+
+                    <label for="no_preference">
+                        No preference - Let Admin assign a teacher
+                    </label>
+
+                </div>
+
+                <button type="submit">
+                    Submit Enrollment Request
+                </button>
+
+            </form>
+
+
+        {% elif not request.user.is_authenticated %}
+
+            <div class="visitor-box">
+
+                <h3>Want to Join This Course?</h3>
+
+                <p>
+                    Create a Student account or log in to submit
+                    your enrollment request.
+                </p>
+
+                <a
+                    href="{% url 'login' %}"
+                    class="action-button"
+                >
+                    Login
+                </a>
+
+                <a
+                    href="{% url 'register' %}"
+                    class="action-button register-button"
+                >
+                    Create Student Account
+                </a>
+
+            </div>
+
+
+        {% else %}
+
+            <div class="info-box">
+
+                <h3>Student Account Required</h3>
+
+                <p>
+                    Only registered Student accounts can submit
+                    enrollment requests for courses.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+</body>
+</html>

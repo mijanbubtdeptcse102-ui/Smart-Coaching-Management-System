@@ -1,0 +1,637 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard | EduSphere</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: #f4f6f9;
+            font-family: Arial, sans-serif;
+        }
+
+        .navbar {
+            background: #173b65;
+        }
+
+        .navbar-brand {
+            color: white;
+            font-weight: bold;
+            font-size: 23px;
+        }
+
+        .welcome {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            margin-top: 30px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+        }
+
+        .dashboard-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.07);
+            height: 100%;
+            transition: 0.2s;
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .profile-info {
+            margin-bottom: 12px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        h2, h4 {
+            color: #173b65;
+        }
+
+        .card-icon {
+            font-size: 30px;
+            margin-bottom: 12px;
+        }
+
+        .footer {
+            margin-top: 60px;
+            padding: 20px;
+            text-align: center;
+            color: #777;
+        }
+
+        .course-item, .payment-item, .enrollment-item {
+            border: 1px solid #e9ecef;
+            border-radius: 9px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .course-item:first-child,
+        .payment-item:first-child,
+        .enrollment-item:first-child {
+            margin-top: 0;
+        }
+
+        .learning-item {
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            padding: 18px;
+            margin-top: 15px;
+        }
+
+        .learning-item:first-child {
+            margin-top: 0;
+        }
+
+        .learning-progress {
+            height: 12px;
+            border-radius: 20px;
+            background-color: #e9ecef;
+        }
+
+        .learning-progress .progress-bar {
+            border-radius: 20px;
+        }
+
+        .live-class-item {
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            padding: 18px;
+            margin-top: 15px;
+        }
+
+        .live-class-item:first-child {
+            margin-top: 0;
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar navbar-expand-lg">
+    <div class="container">
+        <a class="navbar-brand" href="{% url 'home' %}">
+            EduSphere
+        </a>
+
+        <div>
+            <a href="{% url 'home' %}" class="btn btn-outline-light me-2">
+                Home
+            </a>
+
+            <a href="{% url 'logout' %}" class="btn btn-light">
+                Logout
+            </a>
+        </div>
+    </div>
+</nav>
+
+<div class="container">
+
+    {% if messages %}
+        <div class="mt-3">
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <div class="welcome">
+        <h2>
+            Welcome,
+            {% if student %}
+                {{ student.name }}
+            {% else %}
+                {{ request.user.username }}
+            {% endif %}
+        </h2>
+
+        <p class="mb-0">
+            Welcome to EduSphere. Continue your online learning journey.
+        </p>
+    </div>
+
+    <h4 class="mt-4 mb-3">Student Dashboard</h4>
+
+    <div class="row g-4">
+
+        <!-- Student Profile -->
+        <div class="col-md-6">
+            <div class="dashboard-card">
+                <div class="card-icon">👤</div>
+                <h5>My Profile</h5>
+
+                {% if student %}
+                    <div class="profile-info">
+                        <strong>Name:</strong> {{ student.name }}
+                    </div>
+
+                    <div class="profile-info">
+                        <strong>Username:</strong> {{ request.user.username }}
+                    </div>
+
+                    <div class="profile-info">
+                        <strong>Student ID:</strong> {{ student.student_id }}
+                    </div>
+
+                    <div class="profile-info">
+                        <strong>Role:</strong> Student
+                    </div>
+
+                    <div class="profile-info">
+                        <strong>Email:</strong>
+                        {{ student.email|default:"Not provided" }}
+                    </div>
+                {% else %}
+                    <p class="text-muted">
+                        Student profile information is not available.
+                    </p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- My Courses -->
+        <div class="col-md-6">
+            <div class="dashboard-card">
+                <div class="card-icon">📚</div>
+                <h5>My Courses</h5>
+
+                <p>
+                    View your enrolled courses and access recorded lessons
+                    after approval and successful payment.
+                </p>
+
+                <a href="{% url 'available_courses' %}"
+                   class="btn btn-primary">
+                    Browse Courses
+                </a>
+
+                {% if student_enrollments %}
+                    <hr>
+                    <h6 class="fw-bold mt-3">Your Enrolled Courses</h6>
+
+                    {% for enrollment in student_enrollments %}
+                        <div class="course-item">
+
+                            <h6 class="fw-bold mb-2">
+                                {{ enrollment.course.title }}
+                            </h6>
+
+                            <p class="text-muted small mb-2">
+                                Subject: {{ enrollment.course.subject|default:"Not specified" }}
+                            </p>
+
+                            {% if enrollment.has_course_access %}
+
+                                <span class="badge bg-success mb-2">
+                                    Course Access Granted
+                                </span>
+
+                                <br>
+
+                                <a href="{% url 'course_lessons' enrollment.course.id %}"
+                                   class="btn btn-success btn-sm mt-2">
+                                    Start Learning
+                                </a>
+
+                            {% elif enrollment.status == 'Pending' %}
+
+                                <span class="badge bg-warning text-dark">
+                                    Enrollment Pending
+                                </span>
+
+                            {% elif enrollment.status == 'Rejected' %}
+
+                                <span class="badge bg-danger">
+                                    Enrollment Rejected
+                                </span>
+
+                            {% elif enrollment.status == 'Approved' %}
+
+                                <span class="badge bg-info text-dark">
+                                    Enrollment Approved
+                                </span>
+
+                                {% if enrollment.payment and enrollment.payment.status == 'Successful' %}
+                                    <p class="small text-success mt-2 mb-0">
+                                        Payment successful.
+                                    </p>
+                                {% else %}
+                                    <p class="small text-muted mt-2 mb-2">
+                                        Complete your course payment to access lessons.
+                                    </p>
+
+                                    <a href="{% url 'course_payment' enrollment.id %}"
+                                       class="btn btn-primary btn-sm">
+                                        Pay Course Fee
+                                    </a>
+                                {% endif %}
+
+                            {% endif %}
+
+                        </div>
+                    {% endfor %}
+
+                {% else %}
+                    <hr>
+                    <p class="text-muted mb-0">
+                        You have not enrolled in any course yet.
+                    </p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Enrollment Status -->
+        <div class="col-md-6">
+            <div class="dashboard-card">
+                <div class="card-icon">📝</div>
+                <h5>My Enrollment Status</h5>
+
+                {% if student_enrollments %}
+
+                    {% for enrollment in student_enrollments %}
+                        <div class="enrollment-item">
+
+                            <strong>{{ enrollment.course.title }}</strong>
+
+                            <p class="mb-2 mt-2">
+                                {% if enrollment.status == 'Pending' %}
+                                    <span class="badge bg-warning text-dark">
+                                        Pending
+                                    </span>
+
+                                {% elif enrollment.status == 'Approved' %}
+                                    <span class="badge bg-success">
+                                        Approved
+                                    </span>
+
+                                {% elif enrollment.status == 'Rejected' %}
+                                    <span class="badge bg-danger">
+                                        Rejected
+                                    </span>
+                                {% endif %}
+                            </p>
+
+                            <small class="text-muted">
+                                Requested:
+                                {{ enrollment.enrolled_at|date:"d M Y" }}
+                            </small>
+
+                        </div>
+                    {% endfor %}
+
+                {% else %}
+                    <p class="text-muted mb-0">
+                        You have not submitted any enrollment request.
+                    </p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Payment History -->
+        <div class="col-md-6">
+            <div class="dashboard-card">
+                <div class="card-icon">💳</div>
+                <h5>Payment History</h5>
+
+                {% if student_payments %}
+
+                    {% for payment in student_payments %}
+                        <div class="payment-item">
+
+                            <strong>
+                                {{ payment.enrollment.course.title }}
+                            </strong>
+
+                            <p class="mb-1 mt-2">
+                                Amount:
+                                <strong>৳{{ payment.amount }}</strong>
+                            </p>
+
+                            <p class="mb-1">
+                                Status:
+
+                                {% if payment.status == 'Successful' %}
+                                    <span class="badge bg-success">
+                                        Successful
+                                    </span>
+
+                                {% elif payment.status == 'Pending' %}
+                                    <span class="badge bg-warning text-dark">
+                                        Pending
+                                    </span>
+
+                                {% elif payment.status == 'Failed' %}
+                                    <span class="badge bg-danger">
+                                        Failed
+                                    </span>
+                                {% endif %}
+                            </p>
+
+                            {% if payment.transaction_id %}
+                                <p class="small text-muted mb-1">
+                                    Transaction ID: {{ payment.transaction_id }}
+                                </p>
+                            {% endif %}
+
+                            {% if payment.payment_date %}
+                                <small class="text-muted">
+                                    Date: {{ payment.payment_date|date:"d M Y, h:i A" }}
+                                </small>
+                            {% endif %}
+
+                        </div>
+                    {% endfor %}
+
+                {% else %}
+                    <p class="text-muted mb-0">
+                        No payment records found.
+                    </p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Learning Progress -->
+        <div class="col-md-6">
+            <div class="dashboard-card">
+                <div class="card-icon">📊</div>
+                <h5>My Learning Progress</h5>
+
+                <p class="text-muted">
+                    Track your completed lessons and continue your learning.
+                </p>
+
+                {% if student_enrollments %}
+
+                    {% for enrollment in student_enrollments %}
+
+                        <div class="learning-item">
+
+                            <h6 class="fw-bold mb-2">
+                                {{ enrollment.course.title }}
+                            </h6>
+
+                            {% if enrollment.has_course_access %}
+
+                                <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap">
+
+                                    <small class="text-muted">
+                                        {{ enrollment.completed_lessons }}
+                                        / {{ enrollment.total_lessons }}
+                                        lessons completed
+                                    </small>
+
+                                    <strong class="text-primary">
+                                        {{ enrollment.progress_percentage }}%
+                                    </strong>
+
+                                </div>
+
+                                <div class="progress learning-progress mb-3">
+
+                                    <div class="progress-bar bg-success"
+                                         role="progressbar"
+                                         style="width: {{ enrollment.progress_percentage }}%;"
+                                         aria-valuenow="{{ enrollment.progress_percentage }}"
+                                         aria-valuemin="0"
+                                         aria-valuemax="100">
+                                    </div>
+
+                                </div>
+
+                                {% if enrollment.total_lessons > 0 %}
+
+                                    {% if enrollment.progress_percentage >= 100 %}
+                                        <span class="badge bg-success mb-2">
+                                            Course Lessons Completed
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-info text-dark mb-2">
+                                            Learning in Progress
+                                        </span>
+                                    {% endif %}
+
+                                {% else %}
+
+                                    <p class="small text-muted">
+                                        No published lessons available yet.
+                                    </p>
+
+                                {% endif %}
+
+                                <br>
+
+                                <a href="{% url 'continue_learning' enrollment.course.id %}"
+                                   class="btn btn-primary btn-sm mt-2">
+                                    Continue Learning
+                                </a>
+
+                            {% else %}
+
+                                <p class="small text-muted mb-2">
+                                    Complete enrollment approval and payment
+                                    to access learning progress.
+                                </p>
+
+                                {% if enrollment.status == 'Pending' %}
+                                    <span class="badge bg-warning text-dark">
+                                        Enrollment Pending
+                                    </span>
+
+                                {% elif enrollment.status == 'Rejected' %}
+                                    <span class="badge bg-danger">
+                                        Enrollment Rejected
+                                    </span>
+
+                                {% elif enrollment.status == 'Approved' %}
+                                    <span class="badge bg-info text-dark">
+                                        Payment Required
+                                    </span>
+                                {% endif %}
+
+                            {% endif %}
+
+                        </div>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <p class="text-muted mb-0">
+                        Enroll in a course to start tracking your learning progress.
+                    </p>
+
+                    <a href="{% url 'available_courses' %}"
+                       class="btn btn-primary btn-sm mt-2">
+                        Browse Courses
+                    </a>
+
+                {% endif %}
+
+            </div>
+        </div>
+
+        <!-- Live Classes -->
+        <div class="col-md-6">
+            <div class="dashboard-card">
+
+                <div class="card-icon">🎥</div>
+                <h5>My Live Classes</h5>
+
+                <p class="text-muted">
+                    Join scheduled live classes for your enrolled courses.
+                </p>
+
+                {% if student_live_classes %}
+
+                    {% for live_class in student_live_classes %}
+
+                        <div class="live-class-item">
+
+                            <h6 class="fw-bold mb-2">
+                                {{ live_class.title }}
+                            </h6>
+
+                            <p class="text-muted small mb-2">
+                                Course: {{ live_class.course.title }}
+                            </p>
+
+                            {% if live_class.description %}
+                                <p class="small mb-2">
+                                    {{ live_class.description }}
+                                </p>
+                            {% endif %}
+
+                            <p class="small mb-1">
+                                <strong>Date:</strong>
+                                {{ live_class.scheduled_at|date:"d M Y" }}
+                            </p>
+
+                            <p class="small mb-2">
+                                <strong>Time:</strong>
+                                {{ live_class.scheduled_at|date:"h:i A" }}
+                            </p>
+
+                            <p class="small mb-3">
+                                <strong>Duration:</strong>
+                                {{ live_class.duration_minutes }} minutes
+                            </p>
+
+                            {% if live_class.is_upcoming %}
+
+                                <span class="badge bg-success mb-2">
+                                    Upcoming
+                                </span>
+
+                                <br>
+
+                                <a href="{{ live_class.meeting_link }}"
+                                   target="_blank"
+                                   rel="noopener noreferrer"
+                                   class="btn btn-primary btn-sm mt-2">
+                                    Join Live Class
+                                </a>
+
+                            {% else %}
+
+                                <span class="badge bg-secondary">
+                                    Past Class
+                                </span>
+
+                            {% endif %}
+
+                        </div>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <p class="text-muted mb-0">
+                        No live classes are currently scheduled for your courses.
+                    </p>
+
+                {% endif %}
+
+            </div>
+        </div>
+
+        <!-- Notices -->
+        <div class="col-md-6">
+            <div class="dashboard-card">
+                <div class="card-icon">📢</div>
+                <h5>Notices</h5>
+
+                <p>
+                    Stay updated with important announcements
+                    and platform notices.
+                </p>
+
+                <span class="text-muted">
+                    Notices will appear here.
+                </span>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="footer">
+        EduSphere | Smart Coaching Center Management System
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
