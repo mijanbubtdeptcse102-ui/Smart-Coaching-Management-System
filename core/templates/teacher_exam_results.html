@@ -1,0 +1,101 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Exam Results - EduSphere{% endblock %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+        <div>
+            <h2>{{ exam.exam_name }} - Results</h2>
+            <p class="text-muted mb-0">
+                Course: {{ exam.course.title }} |
+                Subject: {{ exam.subject }} |
+                Total Marks: {{ exam.total_marks }}
+            </p>
+        </div>
+
+        <a href="{% url 'add_teacher_result' exam.id %}"
+           class="btn btn-primary">
+            + Add Result
+        </a>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            {% if results %}
+
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover align-middle">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th>#</th>
+                                <th>Student Name</th>
+                                <th>Student ID</th>
+                                <th>Obtained Marks</th>
+                                <th>Total Marks</th>
+                                <th>Grade</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for result in results %}
+                                <tr>
+                                    <td>{{ forloop.counter }}</td>
+                                    <td>{{ result.student.name }}</td>
+                                    <td>{{ result.student.student_id }}</td>
+                                    <td>{{ result.obtained_marks }}</td>
+                                    <td>{{ exam.total_marks }}</td>
+                                    <td>
+                                        <span class="badge bg-success">
+                                            {{ result.grade }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'edit_teacher_result' result.id %}"
+                                           class="btn btn-sm btn-outline-primary">
+                                            Edit
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+
+                    </table>
+                </div>
+
+            {% else %}
+
+                <div class="text-center py-5">
+                    <h5>No Results Added Yet</h5>
+                    <p class="text-muted">
+                        Add results for eligible students in this course.
+                    </p>
+                </div>
+
+            {% endif %}
+
+        </div>
+    </div>
+
+    <a href="{% url 'teacher_exams' %}"
+       class="btn btn-outline-secondary mt-3">
+        Back to Exams
+    </a>
+
+</div>
+
+{% endblock %}

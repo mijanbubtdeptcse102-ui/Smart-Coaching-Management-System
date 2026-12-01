@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,199 +5,508 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Course Payment | EduSphere</title>
 
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
     <style>
+        :root {
+            --navy: #172554;
+            --blue: #2563eb;
+            --text: #24324b;
+            --muted: #64748b;
+            --gold: #d6a84f;
+            --border: #e2e8f0;
+            --card: #fffefa;
+        }
+
         * {
             box-sizing: border-box;
         }
 
         body {
             margin: 0;
-            font-family: Arial, sans-serif;
-            background: #f4f6fb;
-            color: #263238;
+            min-height: 100vh;
+            font-family: 'Inter', sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(circle at 10% 15%, rgba(147, 197, 253, 0.18), transparent 30%),
+                radial-gradient(circle at 90% 70%, rgba(214, 168, 79, 0.09), transparent 28%),
+                linear-gradient(135deg, #e8eef7, #edf2fa, #e3ebf6);
         }
 
         .navbar {
-            background: #172554;
+            background: linear-gradient(110deg, #172554, #1e3a8a);
             color: white;
-            padding: 18px 8%;
-            font-size: 22px;
-            font-weight: bold;
+            padding: 17px 8%;
+            box-shadow: 0 4px 15px rgba(23, 37, 84, 0.14);
         }
 
-        .container {
-            max-width: 650px;
-            margin: 45px auto;
-            padding: 30px;
-            background: white;
-            border-radius: 12px;
-            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+        .navbar-brand {
+            color: white;
+            font-size: 24px;
+            font-weight: 800;
+            text-decoration: none;
+            letter-spacing: -0.5px;
         }
 
-        h1 {
-            margin-top: 0;
-            color: #172554;
+        .navbar-brand:hover {
+            color: #bfdbfe;
+        }
+
+        .navbar-brand i {
+            color: var(--gold);
+        }
+
+        .payment-container {
+            max-width: 680px;
+            margin: 48px auto;
+            padding: 35px;
+            background: var(--card);
+            border: 1px solid rgba(226, 232, 240, 0.9);
+            border-radius: 20px;
+            box-shadow: 0 12px 35px rgba(30, 58, 138, 0.08);
+        }
+
+        .page-heading {
             text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .heading-icon {
+            width: 65px;
+            height: 65px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 17px;
+            border-radius: 18px;
+            background: #e5efff;
+            color: var(--blue);
+            font-size: 29px;
+        }
+
+        .page-heading h1 {
+            color: var(--navy);
+            font-size: 29px;
+            font-weight: 800;
+            letter-spacing: -0.6px;
+        }
+
+        .page-heading p {
+            color: var(--muted);
+            font-size: 14px;
+            margin-bottom: 0;
         }
 
         .course-info {
-            background: #f1f5f9;
-            padding: 20px;
-            border-radius: 8px;
+            background: #f1f5fb;
+            border: 1px solid #e2eaf5;
+            padding: 24px;
+            border-radius: 14px;
             margin: 25px 0;
         }
 
-        .course-info p {
-            margin: 12px 0;
-            line-height: 1.5;
+        .course-info h3 {
+            color: var(--navy);
+            font-size: 17px;
+            font-weight: 750;
+            margin-bottom: 20px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            padding: 12px 0;
+            border-bottom: 1px solid #dce5f0;
+            font-size: 14px;
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            color: var(--muted);
+            font-weight: 500;
+        }
+
+        .info-value {
+            color: var(--navy);
+            font-weight: 650;
+            text-align: right;
+        }
+
+        .fee-box {
+            margin-top: 17px;
+            padding: 18px;
+            border-radius: 12px;
+            background: white;
+            border: 1px solid #dbeafe;
+        }
+
+        .fee-label {
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 600;
         }
 
         .amount {
-            font-size: 25px;
-            font-weight: bold;
+            display: block;
             color: #15803d;
+            font-size: 30px;
+            font-weight: 800;
+            margin-top: 5px;
         }
 
-        .demo-warning {
-            background: #fff7ed;
-            border: 1px solid #fed7aa;
-            color: #9a3412;
-            padding: 14px;
-            border-radius: 8px;
-            line-height: 1.5;
-            margin: 20px 0;
+        .one-time-label {
+            display: inline-block;
+            margin-top: 7px;
+            background: #dcfce7;
+            color: #166534;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
         }
 
         .button {
             display: block;
             width: 100%;
-            padding: 14px;
-            background: #2563eb;
+            padding: 15px;
+            background: var(--blue);
             color: white;
             border: none;
-            border-radius: 7px;
-            font-size: 16px;
-            font-weight: bold;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 700;
             cursor: pointer;
             text-align: center;
             text-decoration: none;
+            transition: all 0.2s ease;
         }
 
         .button:hover {
             background: #1d4ed8;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 14px rgba(37, 99, 235, 0.2);
         }
 
-        .back-link {
-            display: block;
-            text-align: center;
-            margin-top: 20px;
-            color: #2563eb;
-            text-decoration: none;
+        .payment-heading {
+            color: var(--navy);
+            font-size: 20px;
+            font-weight: 800;
+            margin-top: 28px;
+        }
+
+        .payment-description {
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.7;
+            margin-bottom: 20px;
         }
 
         .success {
             background: #f0fdf4;
             border: 1px solid #bbf7d0;
             color: #166534;
-            padding: 20px;
-            border-radius: 8px;
+            padding: 24px;
+            border-radius: 14px;
             line-height: 1.7;
+            margin-top: 22px;
+        }
+
+        .success-icon {
+            width: 58px;
+            height: 58px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #dcfce7;
+            border-radius: 50%;
+            font-size: 29px;
+            margin-bottom: 15px;
         }
 
         .success h2 {
-            margin-top: 0;
+            font-size: 23px;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .success p {
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+
+        .payment-details {
+            background: rgba(255,255,255,0.8);
+            border: 1px solid #bbf7d0;
+            padding: 16px;
+            border-radius: 10px;
+            margin-top: 18px;
+        }
+
+        .payment-detail-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 9px 0;
+            border-bottom: 1px solid #dcfce7;
+            font-size: 13px;
+        }
+
+        .payment-detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .payment-detail-row strong {
+            text-align: right;
+            overflow-wrap: anywhere;
         }
 
         .status {
-            font-weight: bold;
+            font-weight: 800;
             color: #15803d;
+        }
+
+        .access-message {
+            margin-top: 18px;
+            padding: 13px;
+            background: #dcfce7;
+            border-radius: 9px;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 25px;
+            color: var(--blue);
+            font-size: 14px;
+            font-weight: 650;
+            text-decoration: none;
+        }
+
+        .back-link:hover {
+            color: #1d4ed8;
+            text-decoration: underline;
+        }
+
+        .footer {
+            background: linear-gradient(110deg, #172554, #1e3a8a);
+            color: #cbd5e1;
+            padding: 20px;
+            text-align: center;
+            font-size: 13px;
+            margin-top: 60px;
+        }
+
+        @media (max-width: 600px) {
+            .navbar {
+                padding: 15px 5%;
+            }
+
+            .payment-container {
+                margin: 25px 15px;
+                padding: 23px 18px;
+            }
+
+            .page-heading h1 {
+                font-size: 25px;
+            }
+
+            .course-info {
+                padding: 18px;
+            }
+
+            .amount {
+                font-size: 27px;
+            }
+
+            .success {
+                padding: 18px;
+            }
+
+            .payment-detail-row {
+                flex-direction: column;
+                gap: 3px;
+            }
+
+            .payment-detail-row strong {
+                text-align: left;
+            }
         }
     </style>
 </head>
 
 <body>
 
-    <div class="navbar">
-        EduSphere
-    </div>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <a class="navbar-brand" href="{% url 'home' %}">
+            <i class="bi bi-mortarboard-fill me-2"></i>EduSphere
+        </a>
+    </nav>
 
-    <div class="container">
 
-        <h1>Course Payment</h1>
+    <!-- Payment Container -->
+    <main class="payment-container">
 
-        <div class="course-info">
-            <p><strong>Course:</strong> {{ course.title }}</p>
+        <!-- Page Heading -->
+        <div class="page-heading">
 
-            <p><strong>Subject:</strong> {{ course.subject }}</p>
+            <div class="heading-icon">
+                <i class="bi bi-credit-card-2-front-fill"></i>
+            </div>
 
-            <p><strong>Duration:</strong> {{ course.duration }}</p>
+            <h1>Course Payment</h1>
 
-            <p>
-                <strong>One-Time Course Fee:</strong><br>
+            <p>Review your course information and complete your enrollment.</p>
+
+        </div>
+
+
+        <!-- Course Information -->
+        <section class="course-info">
+
+            <h3>
+                <i class="bi bi-book-half me-2 text-primary"></i>
+                Course Information
+            </h3>
+
+            <div class="info-row">
+                <span class="info-label">Course</span>
+                <span class="info-value">{{ course.title }}</span>
+            </div>
+
+            <div class="info-row">
+                <span class="info-label">Subject</span>
+                <span class="info-value">{{ course.subject }}</span>
+            </div>
+
+            <div class="info-row">
+                <span class="info-label">Duration</span>
+                <span class="info-value">{{ course.duration }}</span>
+            </div>
+
+            <div class="fee-box">
+
+                <span class="fee-label">One-Time Course Fee</span>
+
                 <span class="amount">৳{{ course.course_fee }}</span>
-            </p>
-        </div>
 
-        <div class="demo-warning">
-            <strong>Academic Demo Only:</strong>
-            This is a simulated payment for university project demonstration.
-            No real money will be charged.
-        </div>
+                <span class="one-time-label">
+                    <i class="bi bi-check-circle-fill me-1"></i>
+                    One-Time Payment
+                </span>
+
+            </div>
+
+        </section>
+
 
         {% if payment and payment.status == 'Successful' %}
 
-            <div class="success">
+            <!-- Payment Success -->
+            <section class="success">
+
+                <div class="success-icon">
+                    <i class="bi bi-check-circle-fill"></i>
+                </div>
+
                 <h2>Payment Successful!</h2>
 
-                <p>Your demo payment has been completed successfully.</p>
-
                 <p>
-                    <strong>Payment Status:</strong>
-                    <span class="status">{{ payment.status }}</span>
+                    Your payment has been completed successfully.
                 </p>
 
-                <p>
-                    <strong>Amount:</strong>
-                    ৳{{ payment.amount }}
+                <div class="payment-details">
+
+                    <div class="payment-detail-row">
+                        <span>Payment Status</span>
+                        <strong class="status">{{ payment.status }}</strong>
+                    </div>
+
+                    <div class="payment-detail-row">
+                        <span>Amount</span>
+                        <strong>৳{{ payment.amount }}</strong>
+                    </div>
+
+                    <div class="payment-detail-row">
+                        <span>Transaction ID</span>
+                        <strong>{{ payment.transaction_id }}</strong>
+                    </div>
+
+                    <div class="payment-detail-row">
+                        <span>Payment Date</span>
+                        <strong>{{ payment.payment_date }}</strong>
+                    </div>
+
+                </div>
+
+                <div class="access-message">
+                    <i class="bi bi-unlock-fill me-2"></i>
+                    Course Access Granted
+                </div>
+
+                <p class="mt-3 mb-0">
+                    Your payment record has been saved.
                 </p>
 
-                <p>
-                    <strong>Transaction ID:</strong>
-                    {{ payment.transaction_id }}
-                </p>
-
-                <p>
-                    <strong>Payment Date:</strong>
-                    {{ payment.payment_date }}
-                </p>
-
-                <h3>Course Access Granted</h3>
-                <p>Your payment record has been saved.</p>
-            </div>
+            </section>
 
         {% else %}
 
-            <h3>Confirm Your Demo Payment</h3>
+            <!-- Payment Confirmation -->
+            <section>
 
-            <p>
-                You are paying the full course fee in one payment.
-            </p>
+                <div class="d-flex align-items-center gap-2 mt-4 mb-2">
+                    <i class="bi bi-shield-check text-primary fs-4"></i>
+                    <h3 class="payment-heading mt-0 mb-0">
+                        Complete Your Enrollment
+                    </h3>
+                </div>
 
-            <form method="POST">
-                {% csrf_token %}
+                <p class="payment-description mt-2">
+                    Review your course details and proceed to complete your enrollment.
+                </p>
 
-                <button type="submit" class="button">
-                    Simulate Demo Payment
-                </button>
-            </form>
+                <form method="POST">
+
+                    {% csrf_token %}
+
+                    <button type="submit" class="button">
+                        <i class="bi bi-credit-card-fill me-2"></i>
+                        Pay ৳{{ course.course_fee }}
+                    </button>
+
+                </form>
+
+            </section>
 
         {% endif %}
 
+
+        <!-- Back Link -->
         <a href="{% url 'course_detail' course.id %}" class="back-link">
+            <i class="bi bi-arrow-left me-2"></i>
             Back to Course Details
         </a>
 
-    </div>
+    </main>
+
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            &copy; {% now "Y" %} EduSphere. All rights reserved.
+        </div>
+    </footer>
 
 </body>
 </html>

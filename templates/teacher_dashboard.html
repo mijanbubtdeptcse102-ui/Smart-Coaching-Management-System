@@ -1,156 +1,633 @@
+{% extends 'base.html' %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Teacher Dashboard</title>
+{% block title %}Teacher Dashboard | EduSphere{% endblock %}
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+{% block content %}
 
-    <style>
-        body {
-            background: #f4f6f9;
-            font-family: Arial, sans-serif;
+<style>
+    body {
+        background: linear-gradient(
+            135deg,
+            #e8eef7 0%,
+            #edf2fa 50%,
+            #e3ebf6 100%
+        );
+    }
+
+    .teacher-dashboard {
+        color: #243650;
+        padding-top: 35px;
+        padding-bottom: 55px;
+    }
+
+    .dashboard-welcome {
+        background: linear-gradient(135deg, #18345b, #28558b);
+        color: #ffffff;
+        border-radius: 20px;
+        padding: 30px 32px;
+        margin-bottom: 30px;
+        box-shadow: 0 8px 24px rgba(24, 52, 91, 0.15);
+    }
+
+    .dashboard-welcome h2 {
+        font-size: 30px;
+        font-weight: 800;
+        margin-bottom: 8px;
+    }
+
+    .dashboard-welcome p {
+        color: #dce8f7;
+        font-size: 16px;
+        margin-bottom: 0;
+    }
+
+    .dashboard-welcome .welcome-label {
+        color: #f2c879;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        margin-bottom: 10px;
+    }
+
+    .dashboard-section {
+        font-size: 23px;
+        font-weight: 800;
+        color: #18345b;
+        margin-bottom: 20px;
+    }
+
+    .section-description {
+        color: #687991;
+        font-size: 14px;
+        margin-top: -13px;
+        margin-bottom: 22px;
+    }
+
+    .dashboard-card {
+        background: #ffffff;
+        border: 1px solid #e0e8f2;
+        border-radius: 17px;
+        box-shadow: 0 5px 18px rgba(35, 55, 85, 0.055);
+        overflow: hidden;
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .dashboard-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 25px rgba(35, 55, 85, 0.10);
+    }
+
+    .profile-card {
+        margin-bottom: 35px;
+    }
+
+    .profile-card .card-header {
+        background: #f0f5fc;
+        color: #18345b;
+        border-bottom: 1px solid #e1e9f4;
+        padding: 18px 23px;
+    }
+
+    .profile-card .card-header h5 {
+        font-size: 19px;
+        font-weight: 800;
+        margin: 0;
+    }
+
+    .profile-card .card-body {
+        padding: 25px;
+    }
+
+    .profile-item {
+        background: #f5f8fd;
+        border: 1px solid #e8eef7;
+        border-radius: 12px;
+        padding: 15px 17px;
+        height: 100%;
+    }
+
+    .profile-item .profile-label {
+        display: block;
+        color: #73839a;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.7px;
+        margin-bottom: 7px;
+    }
+
+    .profile-item .profile-value {
+        color: #243650;
+        font-size: 16px;
+        font-weight: 700;
+        margin-bottom: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .courses-section {
+        margin-bottom: 38px;
+    }
+
+    .course-card {
+        background: #ffffff;
+        border: 1px solid #e1e9f3;
+        border-radius: 15px;
+        padding: 22px;
+        height: 100%;
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .course-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 9px 22px rgba(35, 55, 85, 0.09);
+    }
+
+    .course-card h5 {
+        color: #18345b;
+        font-size: 19px;
+        font-weight: 800;
+        margin-bottom: 8px;
+    }
+
+    .course-subject {
+        color: #63758e;
+        font-size: 14px;
+        margin-bottom: 15px;
+    }
+
+    .course-duration {
+        color: #465b75;
+        font-size: 14px;
+        margin-bottom: 17px;
+    }
+
+    .active-course {
+        display: inline-block;
+        background: #e5f5ed;
+        color: #198754;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 7px 12px;
+        border-radius: 20px;
+    }
+
+    .academic-section {
+        margin-bottom: 38px;
+    }
+
+    .management-card {
+        background: #ffffff;
+        border: 1px solid #e1e9f3;
+        border-radius: 17px;
+        padding: 24px;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .management-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(35, 55, 85, 0.10);
+    }
+
+    .management-icon {
+        width: 49px;
+        height: 49px;
+        border-radius: 13px;
+        background: #eaf1fc;
+        color: #245a9a;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 23px;
+        font-weight: 800;
+        margin-bottom: 18px;
+    }
+
+    .management-card h5 {
+        color: #18345b;
+        font-size: 18px;
+        font-weight: 800;
+        margin-bottom: 10px;
+    }
+
+    .management-card p {
+        color: #687991;
+        font-size: 14px;
+        line-height: 1.7;
+        margin-bottom: 20px;
+        flex-grow: 1;
+    }
+
+    .management-card .btn {
+        align-self: flex-start;
+    }
+
+    .btn-dashboard {
+        background: #2864ad;
+        color: #ffffff;
+        border: 1px solid #2864ad;
+        border-radius: 9px;
+        padding: 10px 17px;
+        font-size: 14px;
+        font-weight: 700;
+        transition: all 0.2s ease;
+    }
+
+    .btn-dashboard:hover {
+        background: #1b4e8b;
+        border-color: #1b4e8b;
+        color: #ffffff;
+        transform: translateY(-1px);
+    }
+
+    .security-card {
+        background: #ffffff;
+        border: 1px solid #e1e9f3;
+        border-radius: 17px;
+        padding: 25px;
+        box-shadow: 0 5px 18px rgba(35, 55, 85, 0.055);
+    }
+
+    .security-card h5 {
+        color: #18345b;
+        font-size: 18px;
+        font-weight: 800;
+        margin-bottom: 7px;
+    }
+
+    .security-card p {
+        color: #687991;
+        font-size: 14px;
+        margin-bottom: 0;
+    }
+
+    .btn-logout {
+        border: 1px solid rgba(255, 255, 255, 0.65);
+        color: #ffffff;
+        border-radius: 9px;
+        padding: 9px 19px;
+        font-weight: 700;
+        transition: all 0.2s ease;
+    }
+
+    .btn-logout:hover {
+        background: #ffffff;
+        color: #18345b;
+    }
+
+    .dashboard-alert {
+        border-radius: 11px;
+        margin-bottom: 12px;
+    }
+
+    .empty-state {
+        background: #f5f8fd;
+        border: 1px dashed #cbd8e9;
+        border-radius: 13px;
+        padding: 25px;
+        color: #687991;
+        text-align: center;
+    }
+
+    @media (max-width: 767px) {
+        .teacher-dashboard {
+            padding-top: 20px;
         }
 
-        .navbar {
-            background: #173b65;
+        .dashboard-welcome {
+            padding: 24px 20px;
         }
 
-        .navbar-brand {
-            color: white;
-            font-weight: bold;
+        .dashboard-welcome h2 {
+            font-size: 25px;
         }
 
-        .welcome {
-            background: white;
-            padding: 25px;
-            border-radius: 12px;
-            margin-top: 30px;
+        .dashboard-section {
+            font-size: 21px;
         }
 
-        .dashboard-card {
-            background: white;
-            padding: 25px;
-            border-radius: 12px;
-            box-shadow: 0 3px 12px rgba(0,0,0,0.07);
-            height: 100%;
-            transition: 0.2s;
+        .profile-card .card-body {
+            padding: 17px;
         }
 
-        .dashboard-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 5px 16px rgba(0,0,0,0.13);
+        .management-card {
+            padding: 20px;
         }
 
-        .profile-info {
-            margin-bottom: 12px;
-            padding-bottom: 10px;
-            border-bottom: 1px solid #eee;
+        .security-card {
+            padding: 20px;
         }
+    }
+</style>
 
-        h2, h4 {
-            color: #173b65;
-        }
-    </style>
-</head>
+<div class="container teacher-dashboard">
 
-<body>
+    <!-- Welcome Header -->
+    <div class="dashboard-welcome">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <div class="welcome-label">EduSphere Teacher Portal</div>
+                <h2>Welcome, {{ teacher.name }}!</h2>
+                <p>Manage your courses, students and academic activities from one place.</p>
+            </div>
 
-<nav class="navbar">
-    <div class="container">
-        <span class="navbar-brand">Smart Coaching Center</span>
-        <a href="{% url 'logout' %}" class="btn btn-light">Logout</a>
+            <a href="{% url 'logout' %}" class="btn btn-logout">
+                Logout
+            </a>
+        </div>
     </div>
-</nav>
 
-<div class="container">
+    <!-- Messages -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }} dashboard-alert">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
 
-    <div class="welcome">
-        <h2>Welcome, {{ teacher.name|default:request.user.username }}</h2>
-        <p class="mb-0">Teacher Dashboard - Manage your academic activities.</p>
-    </div>
 
-    <h4 class="mt-4 mb-3">Teacher Dashboard Overview</h4>
+    <!-- My Profile -->
+    <section class="profile-card">
 
-    <div class="row g-4">
+        <h4 class="dashboard-section">My Profile</h4>
 
-        <div class="col-md-4">
-            <div class="dashboard-card">
-                <h5>My Profile</h5>
+        <div class="card dashboard-card">
+            <div class="card-header">
+                <h5>Personal Information</h5>
+            </div>
 
-                {% if teacher %}
-                    <div class="profile-info">
-                        <strong>Name:</strong> {{ teacher.name }}
+            <div class="card-body">
+                <div class="row g-3">
+
+                    <div class="col-md-4">
+                        <div class="profile-item">
+                            <span class="profile-label">Name</span>
+                            <p class="profile-value">{{ teacher.name }}</p>
+                        </div>
                     </div>
 
-                    <div class="profile-info">
-                        <strong>Username:</strong> {{ request.user.username }}
+                    <div class="col-md-4">
+                        <div class="profile-item">
+                            <span class="profile-label">Username</span>
+                            <p class="profile-value">{{ request.user.username }}</p>
+                        </div>
                     </div>
 
-                    <div class="profile-info">
-                        <strong>Teacher ID:</strong> {{ teacher.teacher_id }}
+                    <div class="col-md-4">
+                        <div class="profile-item">
+                            <span class="profile-label">Teacher ID</span>
+                            <p class="profile-value">{{ teacher.teacher_id }}</p>
+                        </div>
                     </div>
 
-                    <div class="profile-info">
-                        <strong>Subject:</strong> {{ teacher.subject }}
+                    <div class="col-md-4">
+                        <div class="profile-item">
+                            <span class="profile-label">Subject</span>
+                            <p class="profile-value">{{ teacher.subject|default:"Not specified" }}</p>
+                        </div>
                     </div>
 
-                    <div class="profile-info">
-                        <strong>Role:</strong> Teacher
+                    <div class="col-md-4">
+                        <div class="profile-item">
+                            <span class="profile-label">Email</span>
+                            <p class="profile-value">{{ teacher.email|default:"Not specified" }}</p>
+                        </div>
                     </div>
-                {% else %}
-                    <p class="text-muted">
-                        Teacher profile information is not available.
-                    </p>
-                {% endif %}
+
+                    <div class="col-md-4">
+                        <div class="profile-item">
+                            <span class="profile-label">Phone</span>
+                            <p class="profile-value">{{ teacher.phone|default:"Not specified" }}</p>
+                        </div>
+                    </div>
+
+                </div>
             </div>
         </div>
 
-        <div class="col-md-4">
-            <div class="dashboard-card">
-                <h5>My Batches</h5>
+    </section>
 
-                {% for batch in assigned_batches %}
-                    <div class="profile-info">
-                        <strong>{{ batch.batch_name }}</strong><br>
-                        Class: {{ batch.class_name }}<br>
-                        Subject: {{ batch.subject }}
+
+    <!-- My Assigned Courses -->
+    <section class="courses-section" id="my-courses">
+
+        <h4 class="dashboard-section">My Assigned Courses</h4>
+        <p class="section-description">
+            View the courses assigned to you.
+        </p>
+
+        {% if assigned_courses %}
+
+            <div class="row g-4">
+
+                {% for course in assigned_courses %}
+
+                    <div class="col-md-6 col-lg-4">
+                        <div class="course-card">
+
+                            <h5>{{ course.title }}</h5>
+
+                            <p class="course-subject">
+                                {{ course.subject }}
+                            </p>
+
+                            <p class="course-duration">
+                                <strong>Duration:</strong> {{ course.duration }}
+                            </p>
+
+                            <span class="active-course">
+                                Active Course
+                            </span>
+
+                        </div>
                     </div>
-                {% empty %}
-                    <p class="text-muted">No batches assigned yet.</p>
+
                 {% endfor %}
+
             </div>
+
+        {% else %}
+
+            <div class="empty-state">
+                <h5 class="fw-bold mb-2">No Assigned Courses</h5>
+                <p class="mb-0">
+                    No courses have been assigned to you yet.
+                </p>
+            </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- Academic Management -->
+    <section class="academic-section">
+
+        <h4 class="dashboard-section">Academic Management</h4>
+        <p class="section-description">
+            Manage your teaching activities and academic resources.
+        </p>
+
+        <div class="row g-4">
+
+            <!-- Attendance -->
+            <div class="col-md-6 col-lg-4">
+                <div class="management-card">
+
+                    <div class="management-icon">A</div>
+
+                    <h5>Attendance Management</h5>
+
+                    <p>
+                        Take and manage attendance for your assigned courses.
+                    </p>
+
+                    <a href="{% url 'teacher_attendance' %}" class="btn btn-dashboard">
+                        Manage Attendance
+                    </a>
+
+                </div>
+            </div>
+
+
+            <!-- Recorded Lessons -->
+            <div class="col-md-6 col-lg-4">
+                <div class="management-card">
+
+                    <div class="management-icon">▶</div>
+
+                    <h5>Recorded Lessons</h5>
+
+                    <p>
+                        Upload, edit and publish recorded course lessons.
+                    </p>
+
+                    <a href="{% url 'teacher_course_lessons' %}" class="btn btn-dashboard">
+                        Manage Lessons
+                    </a>
+
+                </div>
+            </div>
+
+
+            <!-- Study Materials -->
+            <div class="col-md-6 col-lg-4">
+                <div class="management-card">
+
+                    <div class="management-icon">P</div>
+
+                    <h5>Study Materials</h5>
+
+                    <p>
+                        Upload and manage PDF study materials for your students.
+                    </p>
+
+                    <a href="{% url 'teacher_study_materials' %}" class="btn btn-dashboard">
+                        Manage Materials
+                    </a>
+
+                </div>
+            </div>
+
+
+            <!-- Exams and Results -->
+            <div class="col-md-6 col-lg-4">
+                <div class="management-card">
+
+                    <div class="management-icon">E</div>
+
+                    <h5>Exams & Results</h5>
+
+                    <p>
+                        Create exams and manage student examination results.
+                    </p>
+
+                    <a href="{% url 'teacher_exams' %}" class="btn btn-dashboard">
+                        Manage Exams
+                    </a>
+
+                </div>
+            </div>
+
+
+            <!-- Live Classes -->
+            <div class="col-md-6 col-lg-4">
+                <div class="management-card">
+
+                    <div class="management-icon">L</div>
+
+                    <h5>Live Classes</h5>
+
+                    <p>
+                        Schedule and manage online classes using Jitsi Meet.
+                    </p>
+
+                    <a href="{% url 'teacher_live_classes' %}" class="btn btn-dashboard">
+                        Manage Live Classes
+                    </a>
+
+                </div>
+            </div>
+
+
+            <!-- Notice Management -->
+            <div class="col-md-6 col-lg-4">
+                <div class="management-card">
+
+                    <div class="management-icon">N</div>
+
+                    <h5>Notice Management</h5>
+
+                    <p>
+                        Publish and manage notices for your assigned courses.
+                    </p>
+
+                    <a href="{% url 'teacher_notices' %}" class="btn btn-dashboard">
+                        Manage Notices
+                    </a>
+
+                </div>
+            </div>
+
         </div>
 
-        <div class="col-md-4">
-            <div class="dashboard-card">
-                <h5>Attendance</h5>
-                <p>Manage student attendance.</p>
+    </section>
 
-                <a href="{% url 'teacher_attendance' %}"
-                   class="btn btn-primary">
-                    Manage Attendance
+
+    <!-- Account Security -->
+    <section class="security-section">
+
+        <h4 class="dashboard-section">Account Security</h4>
+        <p class="section-description">
+            Keep your account information secure.
+        </p>
+
+        <div class="security-card">
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+                <div>
+                    <h5>Change Password</h5>
+                    <p>
+                        Update your account password securely.
+                    </p>
+                </div>
+
+                <a href="{% url 'teacher_change_password' %}"
+                   class="btn btn-outline-primary fw-bold px-4 py-2">
+                    Change Password
                 </a>
+
             </div>
+
         </div>
 
-        <div class="col-md-4">
-            <div class="dashboard-card">
-                <h5>Exams & Results</h5>
-                <p>Manage exams and student results.</p>
-                <small>Exam and result management will be available here.</small>
-            </div>
-        </div>
-
-    </div>
-
-    <div class="text-center mt-5 text-muted">
-        Smart Coaching Center Management System
-    </div>
+    </section>
 
 </div>
 
-</body>
-</html>
+{% endblock %}

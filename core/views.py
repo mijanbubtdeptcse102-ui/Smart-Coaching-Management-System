@@ -1,4 +1,3 @@
-
 from uuid import uuid4
 import re
 from urllib.parse import urlparse, parse_qs
@@ -24,7 +23,6 @@ from django.views.decorators.http import require_POST
 from .models import (
     Student,
     Teacher,
-    Batch,
     Attendance,
     Exam,
     Result,
@@ -39,7 +37,20 @@ from .models import (
     LiveClass,
 )
 
+from .teacher_notice_models import TeacherNotice
+
 User = get_user_model()
+
+
+# ==========================================
+# STUDENT ADMISSION ACCESS HELPER
+# ==========================================
+
+def is_student_admission_approved(student):
+    return (
+        student is not None
+        and student.admission_status == 'Approved'
+    )
 
 
 # ==========================================
@@ -47,7 +58,6 @@ User = get_user_model()
 # ==========================================
 
 def get_youtube_embed_url(youtube_url):
-
     try:
         parsed_url = urlparse(youtube_url)
         hostname = (parsed_url.hostname or '').lower()
@@ -62,7 +72,6 @@ def get_youtube_embed_url(youtube_url):
             'www.youtube.com',
             'm.youtube.com',
         ]:
-
             if parsed_url.path == '/watch':
                 video_id = parse_qs(
                     parsed_url.query
@@ -94,7 +103,6 @@ def get_youtube_embed_url(youtube_url):
 # ==========================================
 
 def home(request):
-
     featured_courses = Course.objects.filter(
         is_active=True
     ).order_by('-created_at')[:6]
@@ -116,14 +124,12 @@ def home(request):
 # ==========================================
 
 def register_view(request):
-
     if request.user.is_authenticated:
         return redirect('dashboard')
 
     gender_choices = Student._meta.get_field('gender').choices
 
     if request.method == 'POST':
-
         name = request.POST.get('name', '').strip()
         username = request.POST.get('username', '').strip()
         phone = request.POST.get('phone', '').strip()
@@ -153,23 +159,18 @@ def register_view(request):
             errors.append('Please select a valid gender.')
 
         if password and password == confirm_password:
-
             try:
                 validate_password(password)
             except ValidationError as error:
                 errors.extend(error.messages)
 
         if errors:
-
             for error in errors:
                 messages.error(request, error)
 
         else:
-
             try:
-
                 with transaction.atomic():
-
                     user = User.objects.create_user(
                         username=username,
                         email=email,
@@ -187,7 +188,6 @@ def register_view(request):
                     while Student.objects.filter(
                         student_id=student_id
                     ).exists():
-
                         student_id = f'STU{uuid4().hex[:8].upper()}'
 
                     Student.objects.create(
@@ -197,19 +197,20 @@ def register_view(request):
                         phone=phone,
                         email=email,
                         gender=gender,
+                        admission_status='Pending',
                     )
 
                 login(request, user)
 
                 messages.success(
                     request,
-                    'Your account has been created successfully!'
+                    'Your account has been created successfully. '
+                    'Your admission is waiting for Admin approval.'
                 )
 
                 return redirect('dashboard')
 
             except Exception:
-
                 messages.error(
                     request,
                     'Registration could not be completed. Please try again.'
@@ -227,12 +228,10 @@ def register_view(request):
 # ==========================================
 
 def login_view(request):
-
     if request.user.is_authenticated:
         return redirect('dashboard')
 
     if request.method == 'POST':
-
         username = request.POST.get('username')
         password = request.POST.get('password')
 
@@ -252,9 +251,7 @@ def login_view(request):
 
 
 def logout_view(request):
-
     logout(request)
-
     return redirect('login')
 
 
@@ -264,12 +261,10 @@ def logout_view(request):
 
 @login_required
 def dashboard(request):
-
     user = request.user
 
     # ADMIN DASHBOARD
     if user.is_superuser or user.groups.filter(name='Admin').exists():
-
         successful_payments = CoursePayment.objects.filter(
             status='Successful'
         )
@@ -314,14 +309,17 @@ def dashboard(request):
 
     # TEACHER DASHBOARD
     elif user.groups.filter(name='Teacher').exists():
-
         teacher = Teacher.objects.filter(user=user).first()
 
         context = {
             'teacher': teacher,
-            'assigned_batches': (
-                Batch.objects.filter(teacher=teacher)
-                if teacher else Batch.objects.none()
+
+            'assigned_courses': (
+                Course.objects.filter(
+                    teachers=teacher,
+                    is_active=True
+                ).distinct().order_by('title')
+                if teacher else Course.objects.none()
             ),
         }
 
@@ -333,15 +331,22 @@ def dashboard(request):
 
     # STUDENT DASHBOARD
     elif user.groups.filter(name='Student').exists():
-
         student = Student.objects.filter(user=user).first()
 
         student_enrollments = Enrollment.objects.none()
         student_payments = CoursePayment.objects.none()
         student_live_classes = LiveClass.objects.none()
+        student_results = Result.objects.none()
+
+        # ADMIN NOTICES
+        admin_notices = Notice.objects.filter(
+            is_active=True
+        ).order_by('-publish_date')
+
+        # TEACHER NOTICES
+        teacher_notices = TeacherNotice.objects.none()
 
         if student:
-
             student_enrollments = Enrollment.objects.filter(
                 student=student
             ).select_related(
@@ -351,8 +356,11 @@ def dashboard(request):
 
             accessible_course_ids = []
 
-            for enrollment in student_enrollments:
+            admission_approved = is_student_admission_approved(
+                student
+            )
 
+            for enrollment in student_enrollments:
                 payment = CoursePayment.objects.filter(
                     enrollment=enrollment
                 ).first()
@@ -360,7 +368,8 @@ def dashboard(request):
                 enrollment.payment = payment
 
                 enrollment.has_course_access = (
-                    enrollment.status == 'Approved'
+                    admission_approved
+                    and enrollment.status == 'Approved'
                     and payment is not None
                     and payment.status == 'Successful'
                     and enrollment.course.is_active
@@ -387,14 +396,12 @@ def dashboard(request):
                 )
 
                 if enrollment.total_lessons > 0:
-
                     enrollment.progress_percentage = round(
                         (
                             enrollment.completed_lessons
                             / enrollment.total_lessons
                         ) * 100
                     )
-
                 else:
                     enrollment.progress_percentage = 0
 
@@ -404,12 +411,21 @@ def dashboard(request):
                 'enrollment__course'
             ).order_by('-payment_date', '-created_at')
 
-            # GET LIVE CLASSES FOR COURSES
-            # WHERE STUDENT HAS APPROVED ENROLLMENT
-            # AND SUCCESSFUL PAYMENT.
+            # STUDENT RESULTS - COURSE ACCESS CONTROL
+            if admission_approved and accessible_course_ids:
+                student_results = Result.objects.filter(
+                    student=student,
+                    exam__course_id__in=accessible_course_ids
+                ).select_related(
+                    'exam',
+                    'exam__course'
+                ).order_by(
+                    '-exam__exam_date',
+                    '-id'
+                )
 
+            # LIVE CLASSES - COURSE ACCESS CONTROL
             if accessible_course_ids:
-
                 student_live_classes = LiveClass.objects.filter(
                     course_id__in=accessible_course_ids,
                     is_active=True,
@@ -422,7 +438,6 @@ def dashboard(request):
                 current_time = timezone.now()
 
                 for live_class in student_live_classes:
-
                     live_class.is_upcoming = (
                         live_class.scheduled_at > current_time
                     )
@@ -431,11 +446,25 @@ def dashboard(request):
                         live_class.scheduled_at <= current_time
                     )
 
+                # TEACHER NOTICES
+                teacher_notices = TeacherNotice.objects.filter(
+                    course_id__in=accessible_course_ids,
+                    course__is_active=True,
+                    is_active=True
+                ).select_related(
+                    'course',
+                    'created_by'
+                ).order_by('-publish_date')
+
         context = {
             'student': student,
             'student_enrollments': student_enrollments,
             'student_payments': student_payments,
             'student_live_classes': student_live_classes,
+            'student_results': student_results,
+
+            'admin_notices': admin_notices,
+            'teacher_notices': teacher_notices,
         }
 
         return render(
@@ -445,7 +474,6 @@ def dashboard(request):
         )
 
     else:
-
         logout(request)
 
         messages.error(
@@ -457,19 +485,16 @@ def dashboard(request):
 
 
 # ==========================================
-# TEACHER ATTENDANCE
+# TEACHER COURSE-BASED ATTENDANCE
 # ==========================================
 
 @login_required
 def teacher_attendance(request):
-
     if not request.user.groups.filter(name='Teacher').exists():
-
         messages.error(
             request,
             'You are not authorized to take attendance.'
         )
-
         return redirect('dashboard')
 
     teacher = Teacher.objects.filter(
@@ -477,21 +502,20 @@ def teacher_attendance(request):
     ).first()
 
     if not teacher:
-
         messages.error(
             request,
             'Teacher profile not found.'
         )
-
         return redirect('dashboard')
 
-    assigned_batches = Batch.objects.filter(
-        teacher=teacher
-    )
+    assigned_courses = Course.objects.filter(
+        teachers=teacher,
+        is_active=True
+    ).distinct().order_by('title')
 
-    batch_id = (
-        request.GET.get('batch')
-        or request.POST.get('batch')
+    course_id = (
+        request.GET.get('course')
+        or request.POST.get('course')
     )
 
     selected_date = (
@@ -503,41 +527,40 @@ def teacher_attendance(request):
     attendance_date = parse_date(selected_date)
 
     if not attendance_date:
-
         messages.error(
             request,
             'Please select a valid date.'
         )
-
         return redirect('teacher_attendance')
 
-    selected_batch = None
+    selected_course = None
     students = Student.objects.none()
     existing_attendance = {}
 
-    if batch_id:
-
-        selected_batch = get_object_or_404(
-            assigned_batches,
-            id=batch_id
+    if course_id:
+        selected_course = get_object_or_404(
+            assigned_courses,
+            id=course_id
         )
 
-        students = selected_batch.students.all().order_by('name')
+        students = Student.objects.filter(
+            admission_status='Approved',
+            enrollments__course=selected_course,
+            enrollments__status='Approved',
+            enrollments__course_payment__status='Successful',
+        ).distinct().order_by('name')
 
         existing_attendance = {
             record.student_id: record.status
             for record in Attendance.objects.filter(
-                batch=selected_batch,
+                course=selected_course,
                 date=attendance_date
             )
         }
 
-    if request.method == 'POST' and selected_batch:
-
+    if request.method == 'POST' and selected_course:
         with transaction.atomic():
-
             for student in students:
-
                 status = request.POST.get(
                     f'status_{student.id}'
                 )
@@ -547,23 +570,25 @@ def teacher_attendance(request):
 
                 Attendance.objects.update_or_create(
                     student=student,
-                    batch=selected_batch,
+                    course=selected_course,
                     date=attendance_date,
-                    defaults={'status': status}
+                    defaults={
+                        'status': status,
+                    }
                 )
 
         messages.success(
             request,
-            'Attendance saved successfully.'
+            'Course attendance saved successfully.'
         )
 
         return redirect(
-            f'/attendance/teacher/?batch={selected_batch.id}&date={attendance_date}'
+            f'{request.path}?course={selected_course.id}&date={attendance_date}'
         )
 
     context = {
-        'assigned_batches': assigned_batches,
-        'selected_batch': selected_batch,
+        'assigned_courses': assigned_courses,
+        'selected_course': selected_course,
         'attendance_date': attendance_date,
         'students': students,
         'existing_attendance': existing_attendance,
@@ -577,11 +602,74 @@ def teacher_attendance(request):
 
 
 # ==========================================
+# STUDENT COURSE-BASED ATTENDANCE
+# ==========================================
+
+@login_required
+def student_attendance(request):
+    if not request.user.groups.filter(name='Student').exists():
+        messages.error(
+            request,
+            'Only Students can view their attendance.'
+        )
+        return redirect('dashboard')
+
+    student = Student.objects.filter(
+        user=request.user
+    ).first()
+
+    if not student:
+        messages.error(
+            request,
+            'Student profile not found.'
+        )
+        return redirect('dashboard')
+
+    if not is_student_admission_approved(student):
+        messages.warning(
+            request,
+            'Your admission must be approved before viewing course attendance.'
+        )
+        return redirect('dashboard')
+
+    eligible_course_ids = Enrollment.objects.filter(
+        student=student,
+        status='Approved',
+        course__is_active=True,
+        course_payment__status='Successful'
+    ).values_list(
+        'course_id',
+        flat=True
+    )
+
+    eligible_courses = Course.objects.filter(
+        id__in=eligible_course_ids
+    ).order_by('title')
+
+    attendance_records = Attendance.objects.filter(
+        student=student,
+        course__in=eligible_courses
+    ).select_related(
+        'course'
+    ).order_by(
+        '-date',
+        'course__title'
+    )
+
+    context = {
+        'student': student,
+        'eligible_courses': eligible_courses,
+        'attendance_records': attendance_records,
+    }
+
+    return render(request, 'student_attendance.html', context)
+
+
+# ==========================================
 # PUBLIC COURSE LIST
 # ==========================================
 
 def available_courses(request):
-
     courses = Course.objects.filter(
         is_active=True
     ).order_by('-created_at')
@@ -590,20 +678,14 @@ def available_courses(request):
         'courses': courses,
     }
 
-    return render(
-        request,
-        'available_courses.html',
-        context
-    )
+    return render(request, 'available_courses.html', context)
 
 
 # ==========================================
 # PUBLIC COURSE DETAILS
-# STUDENTS ONLY CAN SUBMIT ENROLLMENT
 # ==========================================
 
 def course_detail(request, course_id):
-
     course = get_object_or_404(
         Course,
         id=course_id,
@@ -617,16 +699,15 @@ def course_detail(request, course_id):
     can_enroll = False
 
     if request.user.is_authenticated:
-
         if request.user.groups.filter(name='Student').exists():
-
             student = Student.objects.filter(
                 user=request.user
             ).first()
 
             if student:
-
-                can_enroll = True
+                can_enroll = is_student_admission_approved(
+                    student
+                )
 
                 existing_enrollment = Enrollment.objects.filter(
                     student=student,
@@ -634,52 +715,51 @@ def course_detail(request, course_id):
                 ).first()
 
     if request.method == 'POST':
-
         if not request.user.is_authenticated:
-
             messages.info(
                 request,
                 'Please log in or register as a student to enroll.'
             )
-
             return redirect('login')
 
         if not request.user.groups.filter(name='Student').exists():
-
             messages.error(
                 request,
                 'Only Student accounts can submit enrollment requests.'
             )
-
             return redirect('dashboard')
 
         if not student:
-
             messages.error(
                 request,
                 'Student profile not found.'
             )
-
             return redirect('dashboard')
 
-        if existing_enrollment:
+        if not is_student_admission_approved(student):
+            messages.warning(
+                request,
+                'Your student admission must be approved by Admin before enrolling in a course.'
+            )
+            return redirect(
+                'course_detail',
+                course_id=course.id
+            )
 
+        if existing_enrollment:
             messages.warning(
                 request,
                 'You have already submitted an enrollment request for this course.'
             )
-
             return redirect(
                 'course_detail',
                 course_id=course.id
             )
 
         teacher_id = request.POST.get('preferred_teacher')
-
         preferred_teacher = None
 
         if teacher_id:
-
             preferred_teacher = get_object_or_404(
                 course.teachers,
                 id=teacher_id
@@ -709,11 +789,7 @@ def course_detail(request, course_id):
         'can_enroll': can_enroll,
     }
 
-    return render(
-        request,
-        'course_detail.html',
-        context
-    )
+    return render(request, 'course_detail.html', context)
 
 
 # ==========================================
@@ -722,14 +798,11 @@ def course_detail(request, course_id):
 
 @login_required
 def course_payment(request, enrollment_id):
-
     if not request.user.groups.filter(name='Student').exists():
-
         messages.error(
             request,
             'Only Students can make course payments.'
         )
-
         return redirect('dashboard')
 
     student = Student.objects.filter(
@@ -737,12 +810,17 @@ def course_payment(request, enrollment_id):
     ).first()
 
     if not student:
-
         messages.error(
             request,
             'Student profile not found.'
         )
+        return redirect('dashboard')
 
+    if not is_student_admission_approved(student):
+        messages.warning(
+            request,
+            'Your admission must be approved by Admin before making a course payment.'
+        )
         return redirect('dashboard')
 
     enrollment = get_object_or_404(
@@ -755,24 +833,20 @@ def course_payment(request, enrollment_id):
     )
 
     if enrollment.status != 'Approved':
-
         messages.error(
             request,
             'Your enrollment must be approved before payment.'
         )
-
         return redirect(
             'course_detail',
             course_id=enrollment.course.id
         )
 
     if enrollment.course.course_fee < 1:
-
         messages.error(
             request,
             'Course fee must be greater than zero. Please contact Admin.'
         )
-
         return redirect(
             'course_detail',
             course_id=enrollment.course.id
@@ -783,21 +857,24 @@ def course_payment(request, enrollment_id):
     ).first()
 
     if request.method == 'POST':
-
         with transaction.atomic():
-
             locked_enrollment = Enrollment.objects.select_for_update().get(
                 id=enrollment.id,
                 student=student
             )
 
-            if locked_enrollment.status != 'Approved':
+            if not is_student_admission_approved(student):
+                messages.error(
+                    request,
+                    'Your admission is not approved.'
+                )
+                return redirect('dashboard')
 
+            if locked_enrollment.status != 'Approved':
                 messages.error(
                     request,
                     'Your enrollment is not approved.'
                 )
-
                 return redirect(
                     'course_detail',
                     course_id=enrollment.course.id
@@ -808,24 +885,19 @@ def course_payment(request, enrollment_id):
             ).first()
 
             if payment and payment.status == 'Successful':
-
                 messages.info(
                     request,
                     'Payment has already been completed.'
                 )
-
             else:
-
                 transaction_id = (
                     f'DEMO-{uuid4().hex[:16].upper()}'
                 )
 
                 if payment:
-
                     payment.amount = (
                         locked_enrollment.course.course_fee
                     )
-
                     payment.status = 'Successful'
                     payment.transaction_id = transaction_id
                     payment.payment_date = timezone.now()
@@ -838,9 +910,7 @@ def course_payment(request, enrollment_id):
                             'payment_date',
                         ]
                     )
-
                 else:
-
                     CoursePayment.objects.create(
                         enrollment=locked_enrollment,
                         amount=locked_enrollment.course.course_fee,
@@ -869,29 +939,20 @@ def course_payment(request, enrollment_id):
         'payment': payment,
     }
 
-    return render(
-        request,
-        'course_payment.html',
-        context
-    )
+    return render(request, 'course_payment.html', context)
 
 
 # ==========================================
 # STUDENT COURSE LEARNING PAGE
-# APPROVED ENROLLMENT + SUCCESSFUL PAYMENT
-# REQUIRED
 # ==========================================
 
 @login_required
 def course_lessons(request, course_id):
-
     if not request.user.groups.filter(name='Student').exists():
-
         messages.error(
             request,
             'Only Students can access course lessons.'
         )
-
         return redirect('dashboard')
 
     student = Student.objects.filter(
@@ -899,12 +960,17 @@ def course_lessons(request, course_id):
     ).first()
 
     if not student:
-
         messages.error(
             request,
             'Student profile not found.'
         )
+        return redirect('dashboard')
 
+    if not is_student_admission_approved(student):
+        messages.warning(
+            request,
+            'Your admission must be approved by Admin before accessing lessons.'
+        )
         return redirect('dashboard')
 
     course = get_object_or_404(
@@ -920,12 +986,10 @@ def course_lessons(request, course_id):
     ).first()
 
     if not enrollment:
-
         messages.error(
             request,
             'You do not have an approved enrollment for this course.'
         )
-
         return redirect(
             'course_detail',
             course_id=course.id
@@ -937,12 +1001,10 @@ def course_lessons(request, course_id):
     ).exists()
 
     if not payment_exists:
-
         messages.error(
             request,
             'Please complete your course payment to access lessons.'
         )
-
         return redirect(
             'course_detail',
             course_id=course.id
@@ -966,7 +1028,6 @@ def course_lessons(request, course_id):
     }
 
     for lesson in lessons:
-
         lesson.embed_url = get_youtube_embed_url(
             lesson.youtube_url
         )
@@ -1003,29 +1064,21 @@ def course_lessons(request, course_id):
         'progress_percentage': progress_percentage,
     }
 
-    return render(
-        request,
-        'course_lessons.html',
-        context
-    )
+    return render(request, 'course_lessons.html', context)
 
 
 # ==========================================
 # MARK LESSON AS COMPLETED
-# STUDENT ACCESS + COURSE PAYMENT REQUIRED
 # ==========================================
 
 @login_required
 @require_POST
 def mark_lesson_completed(request, lesson_id):
-
     if not request.user.groups.filter(name='Student').exists():
-
         messages.error(
             request,
             'Only Students can update lesson progress.'
         )
-
         return redirect('dashboard')
 
     student = Student.objects.filter(
@@ -1033,12 +1086,17 @@ def mark_lesson_completed(request, lesson_id):
     ).first()
 
     if not student:
-
         messages.error(
             request,
             'Student profile not found.'
         )
+        return redirect('dashboard')
 
+    if not is_student_admission_approved(student):
+        messages.warning(
+            request,
+            'Your admission must be approved before updating lesson progress.'
+        )
         return redirect('dashboard')
 
     lesson = get_object_or_404(
@@ -1055,12 +1113,10 @@ def mark_lesson_completed(request, lesson_id):
     ).first()
 
     if not enrollment:
-
         messages.error(
             request,
             'You do not have access to this course.'
         )
-
         return redirect('dashboard')
 
     payment_exists = CoursePayment.objects.filter(
@@ -1069,16 +1125,13 @@ def mark_lesson_completed(request, lesson_id):
     ).exists()
 
     if not payment_exists:
-
         messages.error(
             request,
             'Successful course payment is required.'
         )
-
         return redirect('dashboard')
 
     with transaction.atomic():
-
         progress, created = LessonProgress.objects.get_or_create(
             student=student,
             lesson=lesson,
@@ -1089,7 +1142,6 @@ def mark_lesson_completed(request, lesson_id):
         )
 
         if not progress.is_completed:
-
             progress.is_completed = True
             progress.completed_at = timezone.now()
 
@@ -1117,7 +1169,6 @@ def mark_lesson_completed(request, lesson_id):
 
 @login_required
 def continue_learning(request, course_id):
-
     if not request.user.groups.filter(name='Student').exists():
         messages.error(
             request,
@@ -1133,6 +1184,13 @@ def continue_learning(request, course_id):
         messages.error(
             request,
             'Student profile not found.'
+        )
+        return redirect('dashboard')
+
+    if not is_student_admission_approved(student):
+        messages.warning(
+            request,
+            'Your admission must be approved by Admin before continuing learning.'
         )
         return redirect('dashboard')
 
@@ -1153,7 +1211,10 @@ def continue_learning(request, course_id):
             request,
             'You do not have an approved enrollment for this course.'
         )
-        return redirect('course_detail', course_id=course.id)
+        return redirect(
+            'course_detail',
+            course_id=course.id
+        )
 
     payment_exists = CoursePayment.objects.filter(
         enrollment=enrollment,
@@ -1165,7 +1226,10 @@ def continue_learning(request, course_id):
             request,
             'Successful course payment is required.'
         )
-        return redirect('course_detail', course_id=course.id)
+        return redirect(
+            'course_detail',
+            course_id=course.id
+        )
 
     completed_lesson_ids = LessonProgress.objects.filter(
         student=student,

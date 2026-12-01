@@ -5,12 +5,10 @@ from django import forms
 from django.utils.crypto import get_random_string
 from django.utils.html import format_html
 from django.urls import reverse
-from django.core.exceptions import ObjectDoesNotExist
 
 from .models import (
     Student,
     Teacher,
-    Batch,
     Attendance,
     Exam,
     Result,
@@ -75,6 +73,42 @@ reset_selected_passwords.short_description = (
 
 
 # ==========================================
+# STUDENT ADMISSION APPROVAL ACTIONS
+# ==========================================
+
+def approve_selected_students(modeladmin, request, queryset):
+    updated = queryset.update(
+        admission_status='Approved'
+    )
+
+    messages.success(
+        request,
+        f"{updated} student admission(s) approved successfully."
+    )
+
+
+approve_selected_students.short_description = (
+    "Approve selected student admissions"
+)
+
+
+def reject_selected_students(modeladmin, request, queryset):
+    updated = queryset.update(
+        admission_status='Rejected'
+    )
+
+    messages.warning(
+        request,
+        f"{updated} student admission(s) rejected."
+    )
+
+
+reject_selected_students.short_description = (
+    "Reject selected student admissions"
+)
+
+
+# ==========================================
 # STUDENT ADMIN
 # ==========================================
 
@@ -95,6 +129,7 @@ class StudentAdmin(admin.ModelAdmin):
         'student_id',
         'phone',
         'email',
+        'admission_status',
         'admission_date',
     )
 
@@ -107,11 +142,20 @@ class StudentAdmin(admin.ModelAdmin):
     )
 
     list_filter = (
+        'admission_status',
         'gender',
         'admission_date',
     )
 
-    actions = [reset_selected_passwords]
+    list_editable = (
+        'admission_status',
+    )
+
+    actions = [
+        approve_selected_students,
+        reject_selected_students,
+        reset_selected_passwords,
+    ]
 
     def has_add_permission(self, request):
         return False
@@ -135,6 +179,10 @@ class TeacherAdminForm(forms.ModelForm):
 class TeacherAdmin(admin.ModelAdmin):
 
     form = TeacherAdminForm
+
+    readonly_fields = (
+        'teacher_id',
+    )
 
     list_display = (
         'name',
@@ -234,63 +282,6 @@ class TeacherAdmin(admin.ModelAdmin):
 
 
 # ==========================================
-# BATCH ADMIN
-# ==========================================
-
-class SearchableCheckboxSelectMultiple(forms.CheckboxSelectMultiple):
-
-    class Media:
-        js = ('core/js/student_checkbox_search.js',)
-
-    def render(self, name, value, attrs=None, renderer=None):
-
-        checkbox_html = super().render(
-            name,
-            value,
-            attrs,
-            renderer
-        )
-
-        return format_html(
-            '<div class="student-checkbox-search">{}</div>',
-            checkbox_html
-        )
-
-
-class BatchAdminForm(forms.ModelForm):
-
-    students = forms.ModelMultipleChoiceField(
-        queryset=Student.objects.all().order_by('name'),
-        required=False,
-        widget=SearchableCheckboxSelectMultiple,
-    )
-
-    class Meta:
-        model = Batch
-        fields = '__all__'
-
-
-@admin.register(Batch)
-class BatchAdmin(admin.ModelAdmin):
-
-    form = BatchAdminForm
-
-    list_display = (
-        'batch_name',
-        'class_name',
-        'subject',
-        'teacher',
-    )
-
-    search_fields = (
-        'batch_name',
-        'class_name',
-        'subject',
-        'teacher__name',
-    )
-
-
-# ==========================================
 # COURSE MANAGEMENT
 # ==========================================
 
@@ -318,6 +309,104 @@ class CourseAdmin(admin.ModelAdmin):
     )
 
     filter_horizontal = ('teachers',)
+
+
+# ==========================================
+# COURSE-BASED ATTENDANCE MANAGEMENT
+# ==========================================
+
+@admin.register(Attendance)
+class AttendanceAdmin(admin.ModelAdmin):
+
+    list_display = (
+        'student',
+        'course',
+        'date',
+        'status',
+    )
+
+    list_filter = (
+        'course',
+        'date',
+        'status',
+    )
+
+    search_fields = (
+        'student__name',
+        'student__student_id',
+        'course__title',
+    )
+
+    ordering = (
+        '-date',
+        'course__title',
+        'student__name',
+    )
+
+
+# ==========================================
+# COURSE-BASED EXAM MANAGEMENT
+# ==========================================
+
+@admin.register(Exam)
+class ExamAdmin(admin.ModelAdmin):
+
+    list_display = (
+        'exam_name',
+        'course',
+        'subject',
+        'exam_date',
+        'total_marks',
+    )
+
+    list_filter = (
+        'course',
+        'exam_date',
+        'subject',
+    )
+
+    search_fields = (
+        'exam_name',
+        'course__title',
+        'subject',
+    )
+
+    ordering = (
+        '-exam_date',
+        'course__title',
+    )
+
+
+# ==========================================
+# RESULT MANAGEMENT
+# ==========================================
+
+@admin.register(Result)
+class ResultAdmin(admin.ModelAdmin):
+
+    list_display = (
+        'student',
+        'exam',
+        'get_course',
+        'obtained_marks',
+        'grade',
+    )
+
+    list_filter = (
+        'exam__course',
+        'grade',
+    )
+
+    search_fields = (
+        'student__name',
+        'student__student_id',
+        'exam__exam_name',
+        'exam__course__title',
+    )
+
+    @admin.display(description='Course')
+    def get_course(self, obj):
+        return obj.exam.course.title
 
 
 # ==========================================
@@ -770,12 +859,6 @@ class NoticeAdmin(admin.ModelAdmin):
         'title',
         'description',
     )
+from .teacher_notice_models import TeacherNotice
 
-
-# ==========================================
-# LEGACY ADMIN REGISTRATIONS
-# ==========================================
-
-admin.site.register(Attendance)
-admin.site.register(Exam)
-admin.site.register(Result)
+admin.site.register(TeacherNotice)

@@ -1,4 +1,3 @@
-
 from django import forms
 
 from .models import Course, CourseLesson, StudyMaterial
@@ -32,7 +31,7 @@ class StudyMaterialForm(forms.ModelForm):
 
         self.user = user
 
-        # Start with active courses.
+        # Get active courses.
         course_queryset = Course.objects.filter(
             is_active=True
         )
@@ -47,11 +46,18 @@ class StudyMaterialForm(forms.ModelForm):
                 teachers__user_id=user.pk
             )
 
-        self.fields['course'].queryset = (
+        course_queryset = (
             course_queryset.distinct().order_by('title')
         )
 
-        # Determine selected course.
+        self.fields['course'].queryset = course_queryset
+
+        # Initially show lessons from all allowed courses.
+        lesson_queryset = CourseLesson.objects.filter(
+            course__in=course_queryset
+        )
+
+        # If a course is selected, filter lessons by that course.
         selected_course_id = None
 
         if self.is_bound:
@@ -60,17 +66,18 @@ class StudyMaterialForm(forms.ModelForm):
         elif self.instance and self.instance.pk:
             selected_course_id = self.instance.course_id
 
-        # Restrict lessons to the selected course.
         if selected_course_id:
-            self.fields['lesson'].queryset = (
-                CourseLesson.objects.filter(
-                    course_id=selected_course_id
-                ).order_by('order', 'title')
+            lesson_queryset = lesson_queryset.filter(
+                course_id=selected_course_id
             )
-        else:
-            self.fields['lesson'].queryset = (
-                CourseLesson.objects.none()
+
+        self.fields['lesson'].queryset = (
+            lesson_queryset.order_by(
+                'course__title',
+                'order',
+                'title'
             )
+        )
 
     def clean_pdf_file(self):
 

@@ -1,3 +1,4 @@
+
 # Python
 __pycache__/
 *.py[cod]
@@ -30,3 +31,9 @@ private_study_materials/
 # OS
 .DS_Store
 Thumbs.db
+
+# Backup files
+*_backup_*.py
+*_backup.py
+models_backup_*.py
+views_backup_*.py

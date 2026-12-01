@@ -27,6 +27,12 @@ class Student(models.Model):
         ('Other', 'Other'),
     ]
 
+    ADMISSION_STATUS_CHOICES = [
+        ('Pending', 'Pending'),
+        ('Approved', 'Approved'),
+        ('Rejected', 'Rejected'),
+    ]
+
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,
@@ -36,6 +42,12 @@ class Student(models.Model):
     )
 
     must_change_password = models.BooleanField(default=False)
+
+    admission_status = models.CharField(
+        max_length=10,
+        choices=ADMISSION_STATUS_CHOICES,
+        default='Pending'
+    )
 
     name = models.CharField(max_length=100)
     student_id = models.CharField(max_length=20, unique=True)
@@ -53,6 +65,36 @@ class Student(models.Model):
 
     def __str__(self):
         return self.name
+
+
+# ==========================================
+# TEACHER ID GENERATOR
+# ==========================================
+
+def generate_teacher_id():
+
+    existing_ids = Teacher.objects.filter(
+        teacher_id__startswith='EDU-TCH-'
+    ).values_list('teacher_id', flat=True)
+
+    highest_number = 0
+
+    for existing_id in existing_ids:
+        try:
+            number = int(existing_id.replace('EDU-TCH-', ''))
+            highest_number = max(highest_number, number)
+        except (ValueError, TypeError):
+            continue
+
+    next_number = highest_number + 1
+
+    while True:
+        new_id = f'EDU-TCH-{next_number:04d}'
+
+        if not Teacher.objects.filter(teacher_id=new_id).exists():
+            return new_id
+
+        next_number += 1
 
 
 # ==========================================
@@ -116,48 +158,34 @@ class Teacher(models.Model):
         help_text="Optional profile photo URL."
     )
 
+    def save(self, *args, **kwargs):
+
+        if not self.teacher_id:
+            self.teacher_id = generate_teacher_id()
+
+        super().save(*args, **kwargs)
+
     def __str__(self):
         return self.name
 
 
 # ==========================================
-# BATCH MANAGEMENT
-# ==========================================
-
-class Batch(models.Model):
-
-    batch_name = models.CharField(max_length=100)
-    class_name = models.CharField(max_length=50)
-    subject = models.CharField(max_length=100)
-
-    teacher = models.ForeignKey(
-        Teacher,
-        on_delete=models.SET_NULL,
-        null=True,
-        blank=True
-    )
-
-    students = models.ManyToManyField(
-        Student,
-        blank=True,
-        related_name='batches'
-    )
-
-    schedule = models.CharField(max_length=100)
-    room = models.CharField(max_length=50)
-
-    def __str__(self):
-        return self.batch_name
-
-
-# ==========================================
-# ATTENDANCE MANAGEMENT
+# COURSE-BASED ATTENDANCE MANAGEMENT
 # ==========================================
 
 class Attendance(models.Model):
 
-    student = models.ForeignKey(Student, on_delete=models.CASCADE)
-    batch = models.ForeignKey(Batch, on_delete=models.CASCADE)
+    student = models.ForeignKey(
+        Student,
+        on_delete=models.CASCADE
+    )
+
+    course = models.ForeignKey(
+        'Course',
+        on_delete=models.CASCADE,
+        related_name='attendance_records'
+    )
+
     date = models.DateField()
 
     status = models.CharField(
@@ -171,23 +199,29 @@ class Attendance(models.Model):
     class Meta:
         constraints = [
             models.UniqueConstraint(
-                fields=['student', 'batch', 'date'],
-                name='unique_student_batch_attendance'
+                fields=['student', 'course', 'date'],
+                name='unique_student_course_attendance'
             )
         ]
 
     def __str__(self):
-        return f"{self.student.name} - {self.date}"
+        return f"{self.student.name} - {self.course.title} - {self.date}"
 
 
 # ==========================================
-# EXAM MANAGEMENT
+# COURSE-BASED EXAM MANAGEMENT
 # ==========================================
 
 class Exam(models.Model):
 
     exam_name = models.CharField(max_length=100)
-    batch = models.ForeignKey(Batch, on_delete=models.CASCADE)
+
+    course = models.ForeignKey(
+        'Course',
+        on_delete=models.CASCADE,
+        related_name='exams'
+    )
+
     subject = models.CharField(max_length=100)
     exam_date = models.DateField()
     total_marks = models.PositiveIntegerField()
@@ -346,7 +380,6 @@ class CourseLesson(models.Model):
     )
 
     title = models.CharField(max_length=200)
-
     description = models.TextField(blank=True)
 
     video_file = models.FileField(
@@ -424,7 +457,6 @@ class LessonProgress(models.Model):
 
 # ==========================================
 # STUDY MATERIAL MANAGEMENT
-# Private PDF storage for course materials.
 # ==========================================
 
 class StudyMaterial(models.Model):
@@ -451,7 +483,6 @@ class StudyMaterial(models.Model):
     )
 
     title = models.CharField(max_length=200)
-
     description = models.TextField(blank=True)
 
     pdf_file = models.FileField(
@@ -463,7 +494,6 @@ class StudyMaterial(models.Model):
     is_active = models.BooleanField(default=True)
 
     created_at = models.DateTimeField(auto_now_add=True)
-
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
@@ -539,7 +569,6 @@ class Enrollment(models.Model):
 
 # ==========================================
 # ONE-TIME COURSE PAYMENT SYSTEM
-# Academic demo only - simulated payment.
 # ==========================================
 
 class CoursePayment(models.Model):
@@ -607,7 +636,6 @@ class LiveClass(models.Model):
     )
 
     title = models.CharField(max_length=200)
-
     description = models.TextField(blank=True)
 
     meeting_link = models.URLField(
@@ -628,3 +656,4 @@ class LiveClass(models.Model):
 
     def __str__(self):
         return f"{self.title} - {self.course.title}"
+from .teacher_notice_models import TeacherNotice

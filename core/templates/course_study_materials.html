@@ -1,59 +1,328 @@
-
 {% extends "base.html" %}
 
 {% block content %}
 
-<div class="container py-4">
+<style>
+    .materials-page {
+        padding-top: 20px;
+        padding-bottom: 35px;
+    }
 
-    <div class="mb-4">
-        <h2 class="fw-bold">Study Materials</h2>
-        <h5 class="text-muted">{{ course.title }}</h5>
-        <p class="text-muted">
-            Read and download your course PDF materials.
-        </p>
+    .materials-header {
+        background: linear-gradient(120deg, #172554, #1e40af);
+        color: white;
+        padding: 30px;
+        border-radius: 18px;
+        margin-bottom: 30px;
+        box-shadow: 0 8px 22px rgba(23, 37, 84, 0.12);
+    }
+
+    .materials-header h2 {
+        font-size: 28px;
+        font-weight: 800;
+        margin-bottom: 8px;
+    }
+
+    .materials-header h5 {
+        color: #dbeafe;
+        font-weight: 600;
+        margin-bottom: 10px;
+    }
+
+    .materials-header p {
+        color: #dbeafe;
+        font-size: 14px;
+        margin-bottom: 0;
+    }
+
+    .materials-header-icon {
+        width: 62px;
+        height: 62px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255, 255, 255, 0.13);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 16px;
+        font-size: 30px;
+        color: #fbbf24;
+    }
+
+    .material-card {
+        height: 100%;
+        background: #fffefa;
+        border: 1px solid #e2e8f0;
+        border-radius: 15px;
+        box-shadow: 0 5px 18px rgba(30, 58, 138, 0.06);
+        transition: all 0.25s ease;
+        overflow: hidden;
+    }
+
+    .material-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 25px rgba(30, 58, 138, 0.12);
+        border-color: #bfdbfe;
+    }
+
+    .material-card .card-body {
+        padding: 24px;
+    }
+
+    .pdf-icon {
+        width: 55px;
+        height: 55px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        background: #fee2e2;
+        color: #dc2626;
+        border-radius: 13px;
+        font-size: 26px;
+    }
+
+    .material-title {
+        color: #172554;
+        font-size: 17px;
+        font-weight: 750;
+        line-height: 1.4;
+        overflow-wrap: anywhere;
+    }
+
+    .material-type {
+        color: #64748b;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .material-description {
+        color: #64748b;
+        font-size: 13px;
+        line-height: 1.7;
+        min-height: 44px;
+        overflow-wrap: anywhere;
+    }
+
+    .material-lesson {
+        background: #f1f5fb;
+        border: 1px solid #e2eaf5;
+        padding: 12px 14px;
+        border-radius: 9px;
+        color: #475569;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .material-lesson strong {
+        color: #172554;
+    }
+
+    .material-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 9px;
+        margin-top: 18px;
+    }
+
+    .material-actions .btn {
+        flex: 1;
+        min-width: 115px;
+        padding: 9px 12px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 650;
+    }
+
+    .material-actions .btn-primary {
+        background: #2563eb;
+        border-color: #2563eb;
+    }
+
+    .material-actions .btn-primary:hover {
+        background: #1d4ed8;
+        border-color: #1d4ed8;
+    }
+
+    .material-actions .btn-outline-success {
+        color: #15803d;
+        border-color: #86efac;
+    }
+
+    .material-actions .btn-outline-success:hover {
+        background: #15803d;
+        border-color: #15803d;
+        color: white;
+    }
+
+    .empty-materials {
+        background: #fffefa;
+        border: 1px solid #e2e8f0;
+        border-radius: 17px;
+        padding: 55px 25px;
+        text-align: center;
+        box-shadow: 0 7px 22px rgba(30, 58, 138, 0.06);
+    }
+
+    .empty-icon {
+        width: 82px;
+        height: 82px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 20px;
+        background: #e5efff;
+        color: #2563eb;
+        border-radius: 22px;
+        font-size: 38px;
+    }
+
+    .empty-materials h4 {
+        color: #172554;
+        font-weight: 800;
+        margin-bottom: 10px;
+    }
+
+    .empty-materials p {
+        color: #64748b;
+        font-size: 14px;
+        line-height: 1.7;
+        max-width: 480px;
+        margin: 0 auto;
+    }
+
+    .back-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 18px;
+        border-radius: 9px;
+        font-size: 14px;
+        font-weight: 650;
+        color: #334155;
+        border: 1px solid #cbd5e1;
+        background: #fffefa;
+        text-decoration: none;
+        transition: all 0.2s ease;
+    }
+
+    .back-button:hover {
+        background: #e5efff;
+        color: #1d4ed8;
+        border-color: #93c5fd;
+    }
+
+    @media (max-width: 576px) {
+        .materials-header {
+            padding: 23px 20px;
+        }
+
+        .materials-header h2 {
+            font-size: 23px;
+        }
+
+        .materials-header-icon {
+            width: 52px;
+            height: 52px;
+            font-size: 25px;
+        }
+
+        .material-card .card-body {
+            padding: 19px;
+        }
+
+        .empty-materials {
+            padding: 40px 18px;
+        }
+
+        .material-actions .btn {
+            min-width: 100%;
+        }
+    }
+</style>
+
+
+<div class="container materials-page">
+
+    <!-- Page Header -->
+    <div class="materials-header">
+
+        <div class="d-flex align-items-center gap-3">
+
+            <div class="materials-header-icon">
+                <i class="bi bi-journal-bookmark-fill"></i>
+            </div>
+
+            <div>
+                <h2>Study Materials</h2>
+
+                <h5>{{ course.title }}</h5>
+
+                <p>
+                    Access and download your course study resources.
+                </p>
+            </div>
+
+        </div>
+
     </div>
 
+
+    <!-- Study Materials -->
     {% if materials %}
 
-        <div class="row g-3">
+        <div class="row g-4">
 
             {% for material in materials %}
 
                 <div class="col-md-6 col-lg-4">
 
-                    <div class="card h-100 border-0 shadow-sm">
+                    <div class="material-card">
 
                         <div class="card-body">
 
-                            <div class="d-flex align-items-center mb-3">
+                            <!-- Material Information -->
+                            <div class="d-flex align-items-center gap-3 mb-3">
 
-                                <span class="fs-1 me-3">📄</span>
+                                <div class="pdf-icon">
+                                    <i class="bi bi-file-earmark-pdf-fill"></i>
+                                </div>
 
-                                <div>
-                                    <h5 class="card-title mb-1">
+                                <div class="flex-grow-1">
+
+                                    <h5 class="material-title mb-1">
                                         {{ material.title }}
                                     </h5>
 
-                                    <small class="text-muted">
+                                    <span class="material-type">
+                                        <i class="bi bi-file-pdf me-1"></i>
                                         PDF Study Material
-                                    </small>
+                                    </span>
+
                                 </div>
 
                             </div>
 
+
+                            <!-- Description -->
                             {% if material.description %}
-                                <p class="text-muted">
+
+                                <p class="material-description">
                                     {{ material.description }}
                                 </p>
+
                             {% else %}
-                                <p class="text-muted">
+
+                                <p class="material-description">
                                     No description available.
                                 </p>
+
                             {% endif %}
 
-                            <hr>
 
-                            <p class="small mb-3">
+                            <!-- Related Lesson -->
+                            <div class="material-lesson">
+
+                                <i class="bi bi-book-half me-1"></i>
                                 <strong>Lesson:</strong>
 
                                 {% if material.lesson %}
@@ -61,19 +330,28 @@
                                 {% else %}
                                     All Course Lessons
                                 {% endif %}
-                            </p>
 
-                            <div class="d-flex flex-wrap gap-2">
+                            </div>
+
+
+                            <!-- Action Buttons -->
+                            <div class="material-actions">
 
                                 <a href="{% url 'view_study_material' material.id %}"
                                    target="_blank"
-                                   class="btn btn-primary btn-sm">
+                                   class="btn btn-primary">
+
+                                    <i class="bi bi-eye-fill me-1"></i>
                                     View PDF
+
                                 </a>
 
                                 <a href="{% url 'download_study_material' material.id %}"
-                                   class="btn btn-outline-success btn-sm">
-                                    Download PDF
+                                   class="btn btn-outline-success">
+
+                                    <i class="bi bi-download me-1"></i>
+                                    Download
+
                                 </a>
 
                             </div>
@@ -88,28 +366,39 @@
 
         </div>
 
+
     {% else %}
 
-        <div class="card border-0 shadow-sm text-center p-5">
+        <!-- Empty State -->
+        <div class="empty-materials">
 
-            <div class="display-4 mb-3">📚</div>
+            <div class="empty-icon">
+                <i class="bi bi-journal-x"></i>
+            </div>
 
             <h4>No Study Materials Available</h4>
 
-            <p class="text-muted mb-0">
+            <p>
                 Your teacher or admin has not uploaded any PDF
-                materials for this course yet.
+                materials for this course yet. Please check again later.
             </p>
 
         </div>
 
     {% endif %}
 
+
+    <!-- Back to Lessons -->
     <div class="mt-4">
+
         <a href="{% url 'course_lessons' course.id %}"
-           class="btn btn-outline-secondary">
-            ← Back to Lessons
+           class="back-button">
+
+            <i class="bi bi-arrow-left"></i>
+            Back to Lessons
+
         </a>
+
     </div>
 
 </div>

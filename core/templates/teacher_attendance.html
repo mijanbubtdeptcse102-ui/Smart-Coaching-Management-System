@@ -5,272 +5,346 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Take Attendance</title>
+    <title>Course Attendance | EduSphere</title>
 
     <style>
+        * {
+            box-sizing: border-box;
+        }
+
         body {
-            font-family: Arial, sans-serif;
-            background: #f4f6f9;
             margin: 0;
-            padding: 30px;
+            padding: 30px 16px;
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            color: #263445;
         }
 
         .container {
-            max-width: 900px;
+            max-width: 1100px;
             margin: auto;
+        }
+
+        .header {
+            background: #173b68;
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            margin: 0 0 8px;
+        }
+
+        .header p {
+            margin: 0;
+            color: #dce8f5;
+        }
+
+        .card {
             background: white;
             padding: 25px;
-            border-radius: 10px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            border-radius: 12px;
+            margin-bottom: 22px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
         }
 
         h2 {
             margin-top: 0;
-            color: #263238;
+            color: #173b68;
         }
 
-        .filter-form {
-            display: flex;
-            gap: 15px;
-            flex-wrap: wrap;
-            align-items: end;
-            margin-bottom: 25px;
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
         }
 
-        .field {
-            display: flex;
-            flex-direction: column;
-            gap: 7px;
+        select,
+        input[type="date"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccd5df;
+            border-radius: 7px;
+            font-size: 15px;
+            background: white;
         }
 
-        select, input, button {
-            padding: 10px;
-            border: 1px solid #ccc;
-            border-radius: 5px;
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+            margin-bottom: 18px;
+        }
+
+        .btn {
+            display: inline-block;
+            border: none;
+            border-radius: 7px;
+            padding: 11px 20px;
             font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: none;
         }
 
-        button {
+        .btn-primary {
             background: #1769aa;
             color: white;
-            border: none;
-            cursor: pointer;
         }
 
-        button:hover {
-            background: #0d4f85;
+        .btn-success {
+            background: #16834a;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #64748b;
+            color: white;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
         }
 
         table {
             width: 100%;
             border-collapse: collapse;
-            margin-top: 15px;
+            min-width: 600px;
         }
 
-        th, td {
-            padding: 12px;
-            border-bottom: 1px solid #ddd;
+        th,
+        td {
+            padding: 14px;
+            border-bottom: 1px solid #e5eaf0;
             text-align: left;
         }
 
         th {
-            background: #eef2f6;
+            background: #edf3f9;
+            color: #173b68;
         }
 
         .status-options {
             display: flex;
-            gap: 15px;
-            flex-wrap: wrap;
+            gap: 18px;
+            align-items: center;
         }
 
-        .status-options input {
-            padding: 0;
-        }
-
-        .message {
-            padding: 12px;
-            background: #e8f5e9;
-            color: #256029;
-            margin-bottom: 15px;
-            border-radius: 5px;
+        .status-options label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin: 0;
+            font-weight: normal;
+            cursor: pointer;
         }
 
         .empty {
-            color: #777;
-            padding: 15px 0;
+            padding: 25px;
+            text-align: center;
+            background: #f8fafc;
+            border-radius: 8px;
+            color: #64748b;
         }
 
-        .back-link {
-            display: inline-block;
-            margin-bottom: 20px;
-            color: #1769aa;
-            text-decoration: none;
+        .actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 20px;
         }
 
-        @media (max-width: 600px) {
-            body {
-                padding: 10px;
+        .message {
+            padding: 12px 16px;
+            border-radius: 7px;
+            margin-bottom: 15px;
+            background: #e8f7ee;
+            color: #176b39;
+        }
+
+        @media (max-width: 650px) {
+            .form-row {
+                grid-template-columns: 1fr;
             }
 
-            .container {
-                padding: 15px;
-            }
-
-            table {
-                font-size: 13px;
-            }
-
-            th, td {
-                padding: 8px;
+            .card {
+                padding: 17px;
             }
         }
     </style>
 </head>
 
 <body>
-
 <div class="container">
 
-    <a class="back-link" href="{% url 'dashboard' %}">
-        ← Back to Dashboard
-    </a>
+    <div class="header">
+        <h1>Course Attendance</h1>
+        <p>Manage attendance for students enrolled in your assigned courses.</p>
+    </div>
 
-    <h2>Take Attendance</h2>
+    {% if messages %}
+        {% for message in messages %}
+            <div class="message">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
 
-    {% for message in messages %}
-        <div class="message">{{ message }}</div>
-    {% endfor %}
+    <div class="card">
+        <h2>Select Course and Date</h2>
 
-    <form method="GET" class="filter-form">
+        <form method="GET">
+            <div class="form-row">
+                <div>
+                    <label for="course">Assigned Course</label>
 
-        <div class="field">
-            <label>Select Batch</label>
+                    <select name="course" id="course" required>
+                        <option value="">-- Select Course --</option>
 
-            <select name="batch" required>
-                <option value="">Choose Batch</option>
+                        {% for course in assigned_courses %}
+                            <option value="{{ course.id }}"
+                                {% if selected_course and selected_course.id == course.id %}
+                                    selected
+                                {% endif %}>
+                                {{ course.title }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
 
-                {% for batch in assigned_batches %}
-                    <option
-                        value="{{ batch.id }}"
-                        {% if selected_batch and selected_batch.id == batch.id %}
-                            selected
-                        {% endif %}
+                <div>
+                    <label for="date">Attendance Date</label>
+
+                    <input
+                        type="date"
+                        name="date"
+                        id="date"
+                        value="{{ attendance_date|date:'Y-m-d' }}"
+                        required
                     >
-                        {{ batch.batch_name }}
-                    </option>
-                {% endfor %}
-            </select>
-        </div>
+                </div>
+            </div>
 
-        <div class="field">
-            <label>Select Date</label>
+            <button type="submit" class="btn btn-primary">
+                Load Students
+            </button>
+        </form>
+    </div>
 
-            <input
-                type="date"
-                name="date"
-                value="{{ attendance_date|date:'Y-m-d' }}"
-                required
-            >
-        </div>
+    {% if selected_course %}
+        <div class="card">
+            <h2>{{ selected_course.title }} — Student Attendance</h2>
 
-        <button type="submit">Load Students</button>
-
-    </form>
-
-    {% if selected_batch %}
-
-        <h3>
-            Batch: {{ selected_batch.batch_name }}
-        </h3>
-
-        <form method="POST">
-            {% csrf_token %}
-
-            <input
-                type="hidden"
-                name="batch"
-                value="{{ selected_batch.id }}"
-            >
-
-            <input
-                type="hidden"
-                name="date"
-                value="{{ attendance_date|date:'Y-m-d' }}"
-            >
+            <p>
+                <strong>Date:</strong>
+                {{ attendance_date|date:"d M Y" }}
+            </p>
 
             {% if students %}
+                <form method="POST">
+                    {% csrf_token %}
 
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Student Name</th>
-                            <th>Student ID</th>
-                            <th>Attendance</th>
-                        </tr>
-                    </thead>
+                    <input
+                        type="hidden"
+                        name="course"
+                        value="{{ selected_course.id }}"
+                    >
 
-                    <tbody>
-                        {% for student in students %}
-                            <tr>
-                                <td>{{ student.name }}</td>
+                    <input
+                        type="hidden"
+                        name="date"
+                        value="{{ attendance_date|date:'Y-m-d' }}"
+                    >
 
-                                <td>{{ student.student_id }}</td>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Student ID</th>
+                                    <th>Student Name</th>
+                                    <th>Attendance Status</th>
+                                </tr>
+                            </thead>
 
-                                <td>
-                                    <div class="status-options">
+                            <tbody>
+                                {% for student in students %}
+                                    {% with record=existing_attendance|get_item:student.id %}
+                                        <tr>
+                                            <td>{{ student.student_id }}</td>
 
-                                        <label>
-                                            <input
-                                                type="radio"
-                                                name="status_{{ student.id }}"
-                                                value="Present"
-                                                {% if existing_attendance|get_item:student.id == 'Present' %}
-                                                    checked
-                                                {% endif %}
-                                                required
-                                            >
-                                            Present
-                                        </label>
+                                            <td>{{ student.name }}</td>
 
-                                        <label>
-                                            <input
-                                                type="radio"
-                                                name="status_{{ student.id }}"
-                                                value="Absent"
-                                                {% if existing_attendance|get_item:student.id == 'Absent' %}
-                                                    checked
-                                                {% endif %}
-                                                required
-                                            >
-                                            Absent
-                                        </label>
+                                            <td>
+                                                <div class="status-options">
+                                                    <label>
+                                                        <input
+                                                            type="radio"
+                                                            name="status_{{ student.id }}"
+                                                            value="Present"
+                                                            {% if record and record.status == 'Present' %}
+                                                                checked
+                                                            {% elif not record %}
+                                                                checked
+                                                            {% endif %}
+                                                        >
+                                                        Present
+                                                    </label>
 
-                                    </div>
-                                </td>
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
+                                                    <label>
+                                                        <input
+                                                            type="radio"
+                                                            name="status_{{ student.id }}"
+                                                            value="Absent"
+                                                            {% if record and record.status == 'Absent' %}
+                                                                checked
+                                                            {% endif %}
+                                                        >
+                                                        Absent
+                                                    </label>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    {% endwith %}
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
 
-                <br>
+                    <div class="actions">
+                        <button type="submit" class="btn btn-success">
+                            Save Attendance
+                        </button>
 
-                <button type="submit">
-                    Save Attendance
-                </button>
+                        <a href="{% url 'dashboard' %}" class="btn btn-secondary">
+                            Back to Dashboard
+                        </a>
+                    </div>
+                </form>
 
             {% else %}
-
-                <p class="empty">
-                    No students are assigned to this batch.
-                </p>
-
+                <div class="empty">
+                    <h3>No Eligible Students Found</h3>
+                    <p>
+                        Only approved students with approved enrollment
+                        and successful course payment can appear here.
+                    </p>
+                </div>
             {% endif %}
+        </div>
+    {% endif %}
 
-        </form>
-
+    {% if not assigned_courses %}
+        <div class="card">
+            <div class="empty">
+                <h3>No Assigned Courses</h3>
+                <p>
+                    You do not have any active courses assigned to you.
+                    Please contact the Admin.
+                </p>
+            </div>
+        </div>
     {% endif %}
 
 </div>
-
 </body>
 </html>

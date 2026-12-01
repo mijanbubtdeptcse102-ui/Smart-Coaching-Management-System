@@ -1,0 +1,87 @@
+
+{% extends 'base.html' %}
+
+{% block title %}{{ page_title }} - EduSphere{% endblock %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <div class="card shadow-sm mx-auto" style="max-width: 750px;">
+
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0">{{ page_title }}</h4>
+        </div>
+
+        <div class="card-body">
+
+            <p class="text-muted">
+                Select one of your assigned courses and provide a recorded video.
+            </p>
+
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                {% for field in form %}
+
+                    <div class="mb-3">
+
+                        {% if field.name == 'is_published' %}
+                            <div class="form-check">
+                                {{ field }}
+                                <label class="form-check-label">
+                                    {{ field.label }}
+                                </label>
+                            </div>
+                        {% else %}
+                            <label class="form-label">
+                                {{ field.label }}
+                            </label>
+
+                            {{ field }}
+                        {% endif %}
+
+                        {% if field.help_text %}
+                            <div class="form-text">
+                                {{ field.help_text }}
+                            </div>
+                        {% endif %}
+
+                        {% for error in field.errors %}
+                            <div class="text-danger small">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+
+                    </div>
+
+                {% endfor %}
+
+                <div class="alert alert-info">
+                    Upload an MP4 video or provide a YouTube URL.
+                    At least one video source is required.
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    Save Lesson
+                </button>
+
+                <a href="{% url 'teacher_course_lessons' %}"
+                   class="btn btn-outline-secondary">
+                    Cancel
+                </a>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}
